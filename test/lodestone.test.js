@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
-import { entriesOf, eventName, leadOf, patchNumber, patchOf, periodOf, windowOf } from "../scripts/sources/lodestone.js"
+import { maintenanceDetail } from "../src/js/utils/maintenance.js"
+import { entriesOf, eventName, leadOf, patchNumber, patchOf, periodOf, windowsOf } from "../scripts/sources/lodestone.js"
 
 /**
  * @param {number | null} ms
@@ -25,23 +26,51 @@ describe("maintenance windows", () => {
   ]
   for (const [line, start, end] of cases) {
     it(line, () => {
-      assert.deepEqual(readable(windowOf(`[Date & Time]\n${line}\nOct. 12, 2026 11:00 to 12:00 (BST)`)), { start, end })
+      assert.deepEqual(windowsOf(`[Date & Time]\n${line}\nOct. 12, 2026 11:00 to 12:00 (BST)`).map(readable), [{ start, end }])
     })
   }
 
   it("only reads the window under [Date & Time]", () => {
     const text = "Resumed at Oct. 9, 2026 9:00 to 9:30 (GMT).\n[Date & Time]\nOct. 9, 2026 10:35 to 11:55 (GMT)"
-    assert.equal(iso(windowOf(text).start), "2026-10-09T10:35")
+    assert.equal(iso(windowsOf(text)[0].start), "2026-10-09T10:35")
   })
 
   it("is null without one", () => {
-    assert.equal(windowOf("Oct. 9, 2026 10:35 to 11:55 (GMT)"), null)
-    assert.equal(windowOf("[Date & Time]\nTo be announced"), null)
+    assert.equal(windowsOf("Oct. 9, 2026 10:35 to 11:55 (GMT)"), null)
+    assert.equal(windowsOf("[Date & Time]\nTo be announced"), null)
+  })
+
+  it("reads a window per data centre group", () => {
+    const text = "In order to accompany the Oceania data centre relocation, maintenance will take place on all Worlds.\n"
+      + "■Worlds on the Oceania Data Centre\n[Date & Time] \nDec. 7, 2026 10:00 to Dec. 8, 2026 10:00 (GMT) \n"
+      + "Dec. 7, 2026 21:00 to Dec. 8, 2026 21:00 (AEDT)\n"
+      + "■ Characters belonging to worlds on the Japan, North America, and Europe Data Centres\n[Date & Time] \n"
+      + "Dec. 8, 2026 4:00 to 10:00 (GMT) \nDec. 8, 2026 15:00 to 21:00 (AEDT)\n*Completion time is subject to change."
+    assert.deepEqual(windowsOf(text).map(readable), [
+      { start: "2026-12-07T10:00", end: "2026-12-08T10:00", where: "Oceania Data Centre" },
+      { start: "2026-12-08T04:00", end: "2026-12-08T10:00", where: "Japan, North America, and Europe Data Centres" }
+    ])
+  })
+
+  it("is null when one of its windows can't be read", () => {
+    assert.equal(windowsOf("[Date & Time]\nDec. 8, 2026 4:00 to 10:00 (GMT)\n[Date & Time]\nTo be announced"), null)
   })
 
   it("finds the patch a maintenance brings", () => {
     assert.equal(patchOf("In order to implement Patch 7.5, maintenance will take place on all Worlds"), "7.5")
     assert.equal(patchOf("Maintenance will take place on all Worlds"), null)
+  })
+})
+
+describe("the maintenance bar", () => {
+  it("says which phase and patch it is", () => {
+    assert.equal(maintenanceDetail({ where: "Oceania Data Centre" }), "OCE")
+    assert.equal(maintenanceDetail({ where: "Japan, North America, and Europe Data Centres" }), "JP, NA, EU")
+    assert.equal(maintenanceDetail({ where: "North America and Europe Data Centers" }), "NA, EU")
+    assert.equal(maintenanceDetail({ where: "Materia Data Centre" }), "Materia Data Centre")
+    assert.equal(maintenanceDetail({ patch: "7.6" }), "Patch 7.6")
+    assert.equal(maintenanceDetail({ patch: "7.6", where: "Oceania Data Centre" }), "Patch 7.6 · OCE")
+    assert.equal(maintenanceDetail({}), "")
   })
 })
 

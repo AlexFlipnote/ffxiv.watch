@@ -5,7 +5,15 @@
       "name": "All Worlds Maintenance for the Oceanian Data Centre Relocation (Dec. 7-8)",
       "url": "https://eu.finalfantasyxiv.com/lodestone/news/detail/89b917c8174d7c4cce5da86da19a1fd3cc3a212d",
       "start": 1796637600000,
-      "end": 1796724000000
+      "end": 1796724000000,
+      "where": "Oceania Data Centre"
+    },
+    {
+      "name": "All Worlds Maintenance for the Oceanian Data Centre Relocation (Dec. 7-8)",
+      "url": "https://eu.finalfantasyxiv.com/lodestone/news/detail/89b917c8174d7c4cce5da86da19a1fd3cc3a212d",
+      "start": 1796702400000,
+      "end": 1796724000000,
+      "where": "Japan, North America, and Europe Data Centres"
     }
   ],
   "events": [

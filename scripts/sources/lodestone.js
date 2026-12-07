@@ -102,17 +102,29 @@ export const leadOf = (html) => textOf(html.replace(/<img[^>]*>/g, "")).trim().s
 
 /**
  * @param {string} text A maintenance post's text
- * @returns {{ start: number, end: number } | null} The first GMT window under its [Date & Time], in Unix ms
+ * @returns {{ start: number, end: number, where?: string }[] | null} The GMT window under each [Date & Time], in Unix
+ * ms, `where` from the "■" heading above it. Null when one can't be read
  */
-export function windowOf(text) {
-  const m = text.split("[Date & Time]")[1]?.match(WINDOW)
-  if (!m) return null
-  const [, mon, day, year, startH, startM, endMon = mon, endDay = day, endYear = year, endH, endM] = m
-  const start = utc(mon, day, year, startH, startM)
-  let end = utc(endMon, endDay, endYear, endH, endM)
-  // "23:00 to 2:00" with no second date runs past midnight
-  if (end <= start && !m[6]) end += 24 * 60 * 60 * 1000
-  return Number.isNaN(start) || Number.isNaN(end) ? null : { start, end }
+export function windowsOf(text) {
+  const [before, ...sections] = text.split("[Date & Time]")
+  if (!sections.length) return null
+  const windows = []
+  let preceding = before
+  for (const section of sections) {
+    const where = [...preceding.matchAll(/^\s*■\s*(.+?)\s*$/gm)].at(-1)?.[1]
+      .replace(/^(?:characters belonging to\s+)?worlds on the\s+/i, "")
+    preceding = section
+    const m = section.match(WINDOW)
+    if (!m) return null
+    const [, mon, day, year, startH, startM, endMon = mon, endDay = day, endYear = year, endH, endM] = m
+    const start = utc(mon, day, year, startH, startM)
+    let end = utc(endMon, endDay, endYear, endH, endM)
+    // "23:00 to 2:00" with no second date runs past midnight
+    if (end <= start && !m[6]) end += 24 * 60 * 60 * 1000
+    if (Number.isNaN(start) || Number.isNaN(end)) return null
+    windows.push({ start, end, ...where && { where } })
+  }
+  return windows
 }
 
 /**

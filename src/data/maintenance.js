@@ -1,3 +1,4 @@
+import { maintenanceDetail } from "../js/utils/maintenance.js"
 import { formatCountdown } from "../js/utils/time.js"
 import { readData } from "../render/html.js"
 
@@ -11,23 +12,27 @@ const utc = (ms) => new Date(ms).toLocaleString("en-GB", {
   weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC"
 })
 
-/** The next maintenance as of the build, for the front page's bar, index.js keeps it up to date. Empty without one. */
+/** A bar for each maintenance that hasn't ended as of the build, see partials/maintenance.html */
 export default () => {
   const now = Date.now()
-  const next = readData("lodestone.json").maintenance.find((m) => m.end > now)
-  const started = next?.start <= now
-  return {
-    class: started ? "maintenance on" : "maintenance",
-    url: next?.url ?? null,
-    start: next?.start ?? null,
-    end: next?.end ?? null,
-    name: next?.name.replace(/\s*\([^)]*\)$/, "") ?? "",
-    patch: next?.patch ? `Patch ${next.patch}` : "",
-    startIso: next ? new Date(next.start).toISOString() : null,
-    startText: next ? utc(next.start) : "",
-    endIso: next ? new Date(next.end).toISOString() : null,
-    endText: next ? `${utc(next.end)} UTC` : "",
-    state: next ? (started ? "Back in" : "Starts in") : "",
-    countdown: next ? formatCountdown((started ? next.end : next.start) - now) : ""
-  }
+  const bars = readData("lodestone.json").maintenance.filter((m) => m.end > now).map((m) => {
+    const started = m.start <= now
+    return {
+      class: started ? "maintenance on" : "maintenance",
+      url: m.url,
+      start: m.start,
+      end: m.end,
+      // "All Worlds Maintenance (Oct. 12-13)", the bar gives the dates
+      name: m.name.replace(/\s*\([^)]*\)$/, ""),
+      detail: maintenanceDetail(m),
+      where: m.where ?? "",
+      startIso: new Date(m.start).toISOString(),
+      startText: utc(m.start),
+      endIso: new Date(m.end).toISOString(),
+      endText: `${utc(m.end)} UTC`,
+      state: started ? "Back in" : "Starts in",
+      countdown: formatCountdown((started ? m.end : m.start) - now)
+    }
+  })
+  return { bars }
 }

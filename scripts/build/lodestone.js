@@ -5,7 +5,7 @@ import { fileURLToPath } from "url"
 import { writeData } from "../common.js"
 import {
   currentPatch, entriesOf, eventName, get, idOf, LODESTONE, leadOf, NEWS, patchNumber, patchOf, periodOf, resolve, textOf, TOPICS,
-  windowOf
+  windowsOf
 } from "../sources/lodestone.js"
 
 /**
@@ -48,12 +48,14 @@ async function maintenance(fixes) {
     const fix = fixes[idOf(entry.url)]
     if (fix?.skip) continue
     const text = textOf(entry.html)
-    const window = fix ? fixedPeriod(fix) : windowOf(text)
+    const windows = fix ? [fixedPeriod(fix)] : windowsOf(text)
     // Better a failed deploy that keeps the last good file than a site that quietly shows no maintenance
-    if (!window) throw new Error(`Couldn't read the times of "${entry.title}" ${entry.url}, add it to the fixes in src/js/data/lodestone.json as ${idOf(entry.url)}`)
+    if (!windows) throw new Error(`Couldn't read the times of "${entry.title}" ${entry.url}, add it to the fixes in src/js/data/lodestone.json as ${idOf(entry.url)}`)
     const patch = patchOf(text)
-    if (patch) patches[patch] = window.start
-    if (window.end > Date.now()) list.push({ name: fix?.name ?? entry.title, url: entry.url, ...window, ...patch && { patch } })
+    if (patch) patches[patch] = Math.min(...windows.map((w) => w.start))
+    for (const window of windows) {
+      if (window.end > Date.now()) list.push({ name: fix?.name ?? entry.title, url: entry.url, ...window, ...patch && { patch } })
+    }
   }
   return { list, patches }
 }
