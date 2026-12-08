@@ -1,21 +1,6 @@
 {
   "fixes": {},
-  "maintenance": [
-    {
-      "name": "All Worlds Maintenance for the Oceanian Data Centre Relocation (Dec. 7-8)",
-      "url": "https://eu.finalfantasyxiv.com/lodestone/news/detail/89b917c8174d7c4cce5da86da19a1fd3cc3a212d",
-      "start": 1796637600000,
-      "end": 1796724000000,
-      "where": "Oceania Data Centre"
-    },
-    {
-      "name": "All Worlds Maintenance for the Oceanian Data Centre Relocation (Dec. 7-8)",
-      "url": "https://eu.finalfantasyxiv.com/lodestone/news/detail/89b917c8174d7c4cce5da86da19a1fd3cc3a212d",
-      "start": 1796702400000,
-      "end": 1796724000000,
-      "where": "Japan, North America, and Europe Data Centres"
-    }
-  ],
+  "maintenance": [],
   "events": [
     {
       "id": "a5c6207a2b4f4c46266a195802ee7e0a426617b3",
@@ -37,10 +22,6 @@
     }
   ],
   "topics": {
-    "ce7a6362895259ed52b7bc88acb9f27a4695abdc": {
-      "updated": "2026-11-10T09:30:00Z",
-      "found": null
-    },
     "eb90f30d42685d87fa3fa9705d680694804e6fbf": {
       "updated": "2026-11-10T10:00:00Z",
       "found": null
@@ -123,6 +104,10 @@
     },
     "55f13b2ab0eaa1e77288013263a1b3c563e590f3": {
       "updated": "2026-12-07T08:00:00Z",
+      "found": null
+    },
+    "9c484d24a5d8bf6b4d8d05622f4da381dd31bc9b": {
+      "updated": "2026-12-08T08:45:00Z",
       "found": null
     }
   }
