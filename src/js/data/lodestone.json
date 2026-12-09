@@ -3,15 +3,6 @@
   "maintenance": [],
   "events": [
     {
-      "id": "a5c6207a2b4f4c46266a195802ee7e0a426617b3",
-      "name": "FINAL FANTASY XIV x FINAL FANTASY XVI Crossover Event",
-      "lead": "The FINAL FANTASY XVI crossover event, The Path Infernal, returns to Eorzea!",
-      "url": "https://eu.finalfantasyxiv.com/lodestone/special/ffxvi/e86ytg2ko3",
-      "start": 1794988800000,
-      "end": 1796828340000,
-      "image": "/images/events/a5c6207a2b4f4c46266a195802ee7e0a426617b3.webp"
-    },
-    {
       "id": "55abe658d9add2fd4d5e42cdc96523f7b16e7f19",
       "name": "Moogle Treasure Trove - The Second Hunt for Astronomy",
       "lead": "We are pleased to announce the return of the Moogle Treasure Trove starting Tuesday, 1 December 2026!",
@@ -22,10 +13,6 @@
     }
   ],
   "topics": {
-    "eb90f30d42685d87fa3fa9705d680694804e6fbf": {
-      "updated": "2026-11-10T10:00:00Z",
-      "found": null
-    },
     "a5c6207a2b4f4c46266a195802ee7e0a426617b3": {
       "updated": "2026-11-11T08:00:00Z",
       "found": {
@@ -108,6 +95,10 @@
     },
     "9c484d24a5d8bf6b4d8d05622f4da381dd31bc9b": {
       "updated": "2026-12-08T08:45:00Z",
+      "found": null
+    },
+    "0e7c29ff13bb8a1deab1d7547b54dd028db8a435": {
+      "updated": "2026-12-09T08:00:00Z",
       "found": null
     }
   }
