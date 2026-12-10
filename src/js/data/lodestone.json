@@ -10,6 +10,15 @@
       "start": 1796112000000,
       "end": 1799740740000,
       "image": "/images/events/55abe658d9add2fd4d5e42cdc96523f7b16e7f19.webp"
+    },
+    {
+      "id": "07f06a22ef78bbf872fe4e61b1188a03f83f214f",
+      "name": "Starlight Celebration",
+      "lead": "Wintry weather has settled in across the realm, and it's time once more for the Starlight Celebration!&nbsp;With the Starlight Stalls opening their doors and cities and neighbourhoods sparkling with merry illuminations, come revel in this season of festive cheer!",
+      "url": "https://eu.finalfantasyxiv.com/lodestone/special/2026/Starlight_Celebration/bifk4jh2td",
+      "start": 1797494400000,
+      "end": 1798729140000,
+      "image": "/images/events/07f06a22ef78bbf872fe4e61b1188a03f83f214f.webp"
     }
   ],
   "topics": {
@@ -23,10 +32,6 @@
     },
     "d8fd7cc8d69114ce95adc5388f8a5b2315ff7e2b": {
       "updated": "2026-11-11T07:30:00Z",
-      "found": null
-    },
-    "66d852908f419eb41502b869c41ab1ee7dd1f35b": {
-      "updated": "2026-11-11T07:00:00Z",
       "found": null
     },
     "59552a0315a2484eb2d8fc18185b1a8ee6aa2547": {
@@ -100,6 +105,14 @@
     "0e7c29ff13bb8a1deab1d7547b54dd028db8a435": {
       "updated": "2026-12-09T08:00:00Z",
       "found": null
+    },
+    "07f06a22ef78bbf872fe4e61b1188a03f83f214f": {
+      "updated": "2026-12-10T08:00:00Z",
+      "found": {
+        "url": "https://eu.finalfantasyxiv.com/lodestone/special/2026/Starlight_Celebration/bifk4jh2td",
+        "start": 1797494400000,
+        "end": 1798729140000
+      }
     }
   }
 }
