@@ -31,7 +31,7 @@
           <div class="ocean-routes">
             <x-each items="ocean.next" as="voyage">
             <div class="ocean-route" data-route="{{ voyage.route }}">
-              <h2 class="ocean-route-name"><span translate="no">{{ voyage.name }}</span> route <span class="ocean-route-from">from <span translate="no">{{ voyage.from }}</span></span></h2>
+              <h2 class="ocean-route-name"><span translate="no">{{ voyage.name }} route</span> <span class="ocean-route-from">from<span translate="no"> {{ voyage.from }}</span></span></h2>
               <p class="ocean-destination" translate="no">{{ voyage.destination }}</p>
               <ol class="ocean-stops"><x-each items="voyage.stops" as="stop"><li><x-html src="partials/ocean-stop.html"/><x-if value="stop.blue"><a class="chip chip-gold ocean-blue-chip" href="{{ stop.blue.url }}" translate="no">{{ stop.blue.name }}</a></x-if></li></x-each></ol>
             </div>
@@ -47,7 +47,7 @@
           </ol>
         </section>
         <x-each items="ocean.routes" as="route">
-        <h2 class="ocean-heading"><span translate="no">{{ route.route }}</span> route stops</h2>
+        <h2 class="ocean-heading"><span translate="no">{{ route.route }} route </span>stops</h2>
         <x-each items="route.stops" as="stop">
         <!-- Linked to from the voyages, by the place's slug -->
         <section class="ocean-stop" id="{{ stop.id }}" data-place="{{ stop.place }}" data-blue="{{ stop.blue }}">
