@@ -1,5 +1,5 @@
 import {
-  alarmFor, chip, collectableChip, detailTimer, doneButton, etWindows, expansionOptions, facts, gameText, howOften,
+  alarmFor, chip, collectableChip, detailTimer, doneButton, etWindows, expansionOptions, facts, gameName, gameText, howOften,
   html, listRow, listRows, locationFacts, mapFigure, pager, readData, readExpansions, scripCard, slug, xivIcon
 } from "./html.js"
 import { ogIcon } from "./og.js"
@@ -17,7 +17,7 @@ const DATA_SOURCES = ["js/data/gathering.json", "js/data/gathering"]
  */
 export const itemUrl = (item) => item.id >= FIRST_PAGED_ITEM ? `/gathering/${slug(item.name)}/` : null
 
-const itemLink = (item) => itemUrl(item) ? html`<a href="${itemUrl(item)}">${item.name}</a>` : item.name
+const itemLink = (item) => itemUrl(item) ? html`<a href="${itemUrl(item)}" translate="no">${item.name}</a>` : gameName(item.name)
 
 /**
  * Only on the item's own page, hundreds of them would slow the list down.
@@ -46,8 +46,8 @@ const hiddenMark = (item) => item.hidden && html`<span class="gathering-hidden" 
 const nodeTags = (node) => [
   chip(node.type, TYPE_COLORS[node.type]),
   chip(`${node.job} Lv.${node.level}`),
-  node.folklore && chip(node.folklore),
-  node.quest && chip(`Quest: ${node.quest}`, "", "Unlocked by this quest")
+  node.folklore && chip(gameName(node.folklore)),
+  node.quest && chip(html`Quest: ${gameName(node.quest)}`, "", "Unlocked by this quest")
 ]
 
 /**
@@ -72,7 +72,7 @@ function nodeRow(key, node, info) {
   // The stars and collectable mark are part of the link, so its line runs under them too
   const items = node.items.map((item) => {
     const title = item.perception && html` title="Needs ${item.perception} Perception"`
-    const content = html`<strong>${item.name}</strong>${stars(item)}${collectableChip(item)}${hiddenMark(item)}`
+    const content = html`<strong translate="no">${item.name}</strong>${stars(item)}${collectableChip(item)}${hiddenMark(item)}`
     return itemUrl(item)
       ? html`
     <span class="done-entry">${doneButton(item.id)}<a class="gathering-item" href="${itemUrl(item)}"${title}>${content}</a></span>`
@@ -200,7 +200,7 @@ function whereText(item, spots) {
  * @returns {import("./html.js").Html}
  */
 const spotTags = ({ node, item, expansion }) => html`
-  <div class="tags">${nodeTags(node)}${item.collectable && chip(html`${xivIcon("collectable")} Collectable`, "chip-accent")}${item.hidden && chip("Hidden", "", HIDDEN_TITLE)}${item.perception && chip(`${item.perception} Perception`)}${chip(expansion)}</div>`
+  <div class="tags">${nodeTags(node)}${item.collectable && chip(html`${xivIcon("collectable")} Collectable`, "chip-accent")}${item.hidden && chip("Hidden", "", HIDDEN_TITLE)}${item.perception && chip(`${item.perception} Perception`)}${chip(gameName(expansion))}</div>`
 
 /**
  * One node an item is at: its timer and where it is, next to the map.
@@ -218,14 +218,14 @@ function nodeCard(spot, named, below, info) {
   return html`
 <section class="detail-card gathering-node${node.map ? " has-map" : ""}${named ? " has-top" : ""}">${named && html`
   <div class="detail-top">
-    <h2 class="detail-node">${node.zone}</h2>${spotTags(spot)}
+    <h2 class="detail-node" translate="no">${node.zone}</h2>${spotTags(spot)}
   </div>`}
   ${node.map && mapFigure(node, node.items.map((i) => i.name).join(", "), below)}
   ${detailTimer(node.times ? JSON.stringify({ times: node.times }) : null, node.times ? `Up ${etWindows(node.times)}` : "Always up", node.times && howOften(node, "Up"), alarmFor(`node:${node.id}`, item.name, node, info[item.id].icon))}
   ${facts([
     ...locationFacts(node),
-    ["Folklore", node.folklore],
-    ["Unlocked by", node.quest],
+    ["Folklore", node.folklore && gameName(node.folklore)],
+    ["Unlocked by", node.quest && gameName(node.quest)],
     ["Also here", others.length && html`<span class="detail-list">${others.map((i) => html`<span class="bait-step">${smallIcon(info[i.id].icon)}${itemLink(i)}</span>`)}</span>`]
   ])}
 </section>`
@@ -247,7 +247,7 @@ function recipeList(recipes) {
       <div>
         <h3 class="detail-recipe-job">${job}</h3>
         <ul>${list.slice(0, RECIPES_SHOWN).map((r) => html`
-          <li><span class="detail-recipe-level">Lv.${r.level}</span> ${r.amount > 1 && html`<span class="detail-recipe-amount">${r.amount}x</span> `}${r.item}</li>`)}${list.length > RECIPES_SHOWN && html`
+          <li><span class="detail-recipe-level">Lv.${r.level}</span> ${r.amount > 1 && html`<span class="detail-recipe-amount">${r.amount}x</span> `}${gameName(r.item)}</li>`)}${list.length > RECIPES_SHOWN && html`
           <li class="detail-recipe-more">and ${list.length - RECIPES_SHOWN} more</li>`}
         </ul>
       </div>`)}
@@ -268,13 +268,13 @@ const itemIntro = (item, info, spots) => html`
       ${itemIcon(item, info)}
       <div>
         <p class="detail-kicker">${info.category} · Item level ${info.level}</p>
-        <div class="detail-title-row"><h1 class="detail-title">${item.name}${stars(item)}</h1>${doneButton(item.id, item.name)}</div>
+        <div class="detail-title-row"><h1 class="detail-title"><span translate="no">${item.name}</span>${stars(item)}</h1>${doneButton(item.id, item.name)}</div>
       </div>
     </div>
     <div class="detail-text">${gameText(info.description)}</div>${spots.length === 1 && spotTags(spots[0])}${scripCard(info.scrips)}
   </header>
   <section class="item-about">
-    <h2 class="detail-subtitle">About ${item.name}</h2>
+    <h2 class="detail-subtitle">About ${gameName(item.name)}</h2>
     ${facts([
     ["Market board", info.marketable ? "Can be sold" : "Can't be sold"],
     ["Vendors buy it for", info.price ? `${info.price.toLocaleString("en-US")} gil` : "Can't be sold to vendors"],

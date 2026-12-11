@@ -31,9 +31,9 @@
           <div class="ocean-routes">
             <x-each items="ocean.next" as="voyage">
             <div class="ocean-route" data-route="{{ voyage.route }}">
-              <h2 class="ocean-route-name">{{ voyage.name }} route <span class="ocean-route-from">from {{ voyage.from }}</span></h2>
-              <p class="ocean-destination">{{ voyage.destination }}</p>
-              <ol class="ocean-stops"><x-each items="voyage.stops" as="stop"><li><x-html src="partials/ocean-stop.html"/><x-if value="stop.blue"><a class="chip chip-gold ocean-blue-chip" href="{{ stop.blue.url }}">{{ stop.blue.name }}</a></x-if></li></x-each></ol>
+              <h2 class="ocean-route-name"><span translate="no">{{ voyage.name }}</span> route <span class="ocean-route-from">from <span translate="no">{{ voyage.from }}</span></span></h2>
+              <p class="ocean-destination" translate="no">{{ voyage.destination }}</p>
+              <ol class="ocean-stops"><x-each items="voyage.stops" as="stop"><li><x-html src="partials/ocean-stop.html"/><x-if value="stop.blue"><a class="chip chip-gold ocean-blue-chip" href="{{ stop.blue.url }}" translate="no">{{ stop.blue.name }}</a></x-if></li></x-each></ol>
             </div>
             </x-each>
           </div>
@@ -42,16 +42,16 @@
           <h2 class="ocean-heading">Coming voyages</h2>
           <ol class="ocean-schedule" id="ocean-schedule">
             <x-each items="ocean.schedule" as="voyage">
-            <li><time>Mon 1 Jan, 00:00</time><x-each items="voyage.routes" as="route"><span class="ocean-schedule-route"><strong>{{ route.name }}</strong><x-each items="route.stops" as="stop"><x-html src="partials/ocean-stop.html"/></x-each></span></x-each></li>
+            <li><time>Mon 1 Jan, 00:00</time><x-each items="voyage.routes" as="route"><span class="ocean-schedule-route"><strong translate="no">{{ route.name }}</strong><x-each items="route.stops" as="stop"><x-html src="partials/ocean-stop.html"/></x-each></span></x-each></li>
             </x-each>
           </ol>
         </section>
         <x-each items="ocean.routes" as="route">
-        <h2 class="ocean-heading">{{ route.route }} route stops</h2>
+        <h2 class="ocean-heading"><span translate="no">{{ route.route }}</span> route stops</h2>
         <x-each items="route.stops" as="stop">
         <!-- Linked to from the voyages, by the place's slug -->
         <section class="ocean-stop" id="{{ stop.id }}" data-place="{{ stop.place }}" data-blue="{{ stop.blue }}">
-          <h3 class="ocean-stop-name"><a href="#{{ stop.id }}">{{ stop.place }}</a></h3>
+          <h3 class="ocean-stop-name"><a href="#{{ stop.id }}" translate="no">{{ stop.place }}</a></h3>
           <div class="ocean-lists">
             <div>
               <h4 class="ocean-list-title">Fish</h4>

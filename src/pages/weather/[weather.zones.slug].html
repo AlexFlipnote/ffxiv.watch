@@ -18,8 +18,8 @@
             <div class="item-heading">
               <img class="item-icon" src="{{ page.image }}" alt="" width="44" height="44">
               <div>
-                <p class="detail-kicker">{{ page.group }} · Weather forecast</p>
-                <h1 class="detail-title">{{ page.name }}</h1>
+                <p class="detail-kicker"><span translate="no">{{ page.group }}</span> · Weather forecast</p>
+                <h1 class="detail-title" translate="no">{{ page.name }}</h1>
               </div>
             </div>
           </header>
@@ -39,7 +39,7 @@
             <h2 class="detail-subtitle">Weather chances</h2>
             <ul class="weather-chances">
               <x-each items="page.chances" as="chance">
-              <li><img class="weather-icon" src="/images/game/{{ chance.icon }}.webp" alt="" width="24" height="24"><span>{{ chance.weather }}</span><strong>{{ chance.rate }}%</strong></li>
+              <li data-weather="{{ chance.weather }}"><img class="weather-icon" src="/images/game/{{ chance.icon }}.webp" alt="" width="24" height="24"><span>{{ chance.weather }}</span><strong>{{ chance.rate }}%</strong></li>
               </x-each>
             </ul>
           </section>
@@ -58,8 +58,8 @@
           <section class="weather-finder">
             <h2 class="detail-subtitle">Coming weather</h2>
             <div class="weather-filters">
-              <label>From <select class="select" id="weather-from"><option value="">Any</option><x-each items="page.weathers" as="weather"><option>{{ weather }}</option></x-each></select></label>
-              <label>To <select class="select" id="weather-to"><option value="">Any</option><x-each items="page.weathers" as="weather"><option>{{ weather }}</option></x-each></select></label>
+              <label>From <select class="select" id="weather-from"><option value="">Any</option><x-each items="page.weathers" as="weather"><option value="{{ weather }}">{{ weather }}</option></x-each></select></label>
+              <label>To <select class="select" id="weather-to"><option value="">Any</option><x-each items="page.weathers" as="weather"><option value="{{ weather }}">{{ weather }}</option></x-each></select></label>
               <label>At (ET) <select class="select" id="weather-at"><option value="">Any</option><option value="0">00:00</option><option value="8">08:00</option><option value="16">16:00</option></select></label>
             </div>
             <table class="table weather-periods">
@@ -79,7 +79,7 @@
             <h2 class="detail-subtitle">Fish and vistas that wait on the weather</h2>
             <dl class="detail-facts">
               <x-each items="page.needs.steady" as="row">
-              <dt><x-html src="partials/weather-label.html"/></dt><dd><span class="detail-list"><x-each items="row.links" as="link"><span><a href="{{ link.url }}">{{ link.text }}</a></span></x-each></span></dd>
+              <dt><x-html src="partials/weather-label.html"/></dt><dd><span class="detail-list"><x-each items="row.links" as="link"><span><a href="{{ link.url }}" translate="no">{{ link.text }}</a></span></x-each></span></dd>
               </x-each>
             </dl>
             </x-if>
@@ -88,7 +88,7 @@
             <dl class="detail-facts weather-changes">
               <x-each items="page.needs.changes" as="change">
               <dt><span class="weather-choices"><x-each items="change.previous" as="row"><x-html src="partials/weather-label.html"/></x-each></span><span class="weather-arrow" role="img" aria-label="to"></span><span class="weather-choices"><x-each items="change.weather" as="row"><x-html src="partials/weather-label.html"/></x-each></span></dt>
-              <dd><span class="detail-list"><x-each items="change.links" as="link"><span><a href="{{ link.url }}">{{ link.text }}</a></span></x-each></span></dd>
+              <dd><span class="detail-list"><x-each items="change.links" as="link"><span><a href="{{ link.url }}" translate="no">{{ link.text }}</a></span></x-each></span></dd>
               </x-each>
             </dl>
             </x-if>

@@ -70,13 +70,25 @@ function formatterFor(options) {
  * @returns {string} "01:02:03", or "2 days, 01:02:03"
  */
 export function formatCountdown(ms) {
+  const { days, clock } = countdownParts(ms)
+  return days + clock
+}
+
+/**
+ * formatCountdown in its two parts, the words that change once a day and the digits that tick.
+ * @param {number} ms
+ * @returns {{ days: string, clock: string }} "2 days, " (or "") and "01:02:03"
+ */
+function countdownParts(ms) {
   const s = Math.ceil(ms / 1000)
   const m = Math.floor(s / 60)
   const h = Math.floor(m / 60)
   const d = Math.floor(h / 24)
   const pad = (n) => String(n).padStart(2, "0")
-  const time = `${pad(h % 24)}:${pad(m % 60)}:${pad(s % 60)}`
-  return d > 0 ? `${d} ${d > 1 ? "days" : "day"}, ${time}` : time
+  return {
+    days: d > 0 ? `${d} ${d > 1 ? "days" : "day"}, ` : "",
+    clock: `${pad(h % 24)}:${pad(m % 60)}:${pad(s % 60)}`
+  }
 }
 
 /**
@@ -179,13 +191,49 @@ export function everyTick(fn) {
   run()
 }
 
+// element -> the text setText last wrote to it
+const written = new WeakMap()
+
 /**
- * Sets an element's text, skipping the write when it's already that.
+ * Sets an element's text, skipping the write when it's already that. It checks against what it last wrote rather than
+ * what's on the page: a translator (Chrome's, say) swaps the page's text for its own, and writing the English back
+ * every tick would have the two fight over it, flipping between them.
  * @param {HTMLElement} el
  * @param {string} text
  */
 export function setText(el, text) {
-  if (el.textContent === text) return
+  if ((written.get(el) ?? el.textContent) === text) return
+  written.set(el, text)
   if (el.childNodes.length === 1 && el.firstChild.nodeType === Node.TEXT_NODE) el.firstChild.data = text
   else el.textContent = text
+}
+
+// element -> its countdown's spans, see setCountdown
+const countdowns = new WeakMap()
+
+/**
+ * Fills an element with a countdown, "2 days, 01:02:03", with words around it if given. Only the digits change each
+ * second, in their own span a translator is told to leave alone, so the words are only written again when they change
+ * and a translated page doesn't flip back to English every tick.
+ * @param {HTMLElement} el
+ * @param {number} ms
+ * @param {{ before?: string, after?: string }} [words] "Up in ", ")"
+ */
+export function setCountdown(el, ms, { before = "", after = "" } = {}) {
+  let spans = countdowns.get(el)
+  // setText replaces them when the element says something else for a while, like "Any time"
+  if (!spans || spans.clock.parentNode !== el) {
+    spans = {
+      words: document.createElement("span"),
+      clock: Object.assign(document.createElement("span"), { translate: false }),
+      after: document.createElement("span")
+    }
+    el.replaceChildren(spans.words, spans.clock, spans.after)
+    countdowns.set(el, spans)
+    written.delete(el)
+  }
+  const { days, clock } = countdownParts(ms)
+  setText(spans.words, before + days)
+  setText(spans.clock, clock)
+  setText(spans.after, after)
 }

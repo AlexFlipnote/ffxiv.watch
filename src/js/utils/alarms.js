@@ -3,7 +3,7 @@ import { closable } from "./dialog.js"
 import { ET_MINUTE_EARTH_MS } from "./eorzea.js"
 import { alarmsDue, alarmWindow, cachedWindows, ringDue } from "./forecast.js"
 import { load, onStored, store } from "./storage.js"
-import { everyTick, formatCountdown, formatIn, setText } from "./time.js"
+import { everyTick, formatIn, setCountdown, setText } from "./time.js"
 import { toast } from "./toast.js"
 import { nextVoyageTo } from "./voyages.js"
 import { gameIcon } from "./images.js"
@@ -149,12 +149,14 @@ function sorted(now) {
 }
 
 /**
+ * @param {HTMLElement} el
  * @param {import("./listing.js").Window} w
  * @param {number} now
- * @returns {string}
  */
-const status = (w, now) => !w || w.always ? "Nothing in the next 30 days"
-  : w.open ? `Ends in ${formatCountdown(w.end - now)}` : `Up in ${formatCountdown(w.start - now)}`
+function setStatus(el, w, now) {
+  if (!w || w.always) setText(el, "Nothing in the next 30 days")
+  else setCountdown(el, (w.open ? w.end : w.start) - now, { before: w.open ? "Ends in " : "Up in " })
+}
 
 function buildList() {
   list.replaceChildren(...sorted(Date.now()).map(({ alarm }) => {
@@ -162,7 +164,7 @@ function buildList() {
     li.dataset.id = alarm.id
     li.innerHTML = `
       <span class="alarms-icon"></span>
-      <div class="alarms-entry"><a class="alarms-name"></a><span class="alarms-place"></span></div>
+      <div class="alarms-entry"><a class="alarms-name" translate="no"></a><span class="alarms-place" translate="no"></span></div>
       <span class="alarms-status"></span>
       <button class="alarms-remove" aria-label="Remove">&times;</button>
     `
@@ -193,7 +195,7 @@ function render(now) {
   for (const { alarm, w } of sorted(now)) {
     const el = list.querySelector(`li[data-id="${CSS.escape(alarm.id)}"] .alarms-status`)
     if (!el) continue
-    setText(el, status(w, now))
+    setStatus(el, w, now)
     el.classList.toggle("alarms-open", Boolean(w?.open))
   }
 }

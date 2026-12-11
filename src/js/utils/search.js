@@ -207,7 +207,7 @@ function update() {
     li.setAttribute("role", "option")
     li.innerHTML = `
       <a class="search-result" tabindex="-1">
-        <span class="search-icon"></span><span class="search-name"></span><span class="search-kind"></span>
+        <span class="search-icon"></span><span class="search-name" translate="no"></span><span class="search-kind"></span>
       </a>
     `
     const a = li.querySelector("a")

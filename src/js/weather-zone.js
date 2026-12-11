@@ -2,7 +2,7 @@ import "./utils/navbar.js"
 import ICONS from "./data/weather-icons.json"
 import { toEorzea } from "./utils/eorzea.js"
 import { openMap } from "./utils/mapModal.js"
-import { everyTick, formatCountdown, formatIn, setText, setTime } from "./utils/time.js"
+import { everyTick, formatIn, setCountdown, setText, setTime } from "./utils/time.js"
 import { periodStart, WEATHER_PERIOD, weatherAt } from "./utils/windows.js"
 import { gameIcon } from "./utils/images.js"
 
@@ -109,7 +109,8 @@ function tickPeriods(now) {
     row.tr.classList.toggle("weather-current", open)
     // Only the time, the day is next to it, the full date is in its hover title
     setTime(row.time, new Date(row.start), new Date(row.start))
-    setText(row.left, open ? "Now" : row === next ? formatCountdown(row.start - now) : formatIn(row.start - now))
+    if (!open && row === next) setCountdown(row.left, row.start - now)
+    else setText(row.left, open ? "Now" : formatIn(row.start - now))
   }
 }
 
@@ -136,7 +137,8 @@ for (const [name, select] of Object.entries(selects)) {
 // A small extra: a chance picks its weather in the finder's "To", and picking it again lets it go
 for (const chance of document.querySelectorAll(".weather-chances li")) {
   chance.addEventListener("click", () => {
-    const weather = chance.querySelector("span").textContent
+    // From data-weather, the text could be a translator's
+    const { weather } = chance.dataset
     selects.to.value = selects.to.value === weather ? "" : weather
     selects.to.dispatchEvent(new Event("change"))
   })
@@ -157,7 +159,7 @@ everyTick((now) => {
   }
 
   const change = +changeAt.dataset.at
-  setText(countdown, formatCountdown(change - now))
+  setCountdown(countdown, change - now)
   setTime(changeAt, new Date(change), new Date(now))
   tickPeriods(now)
 })

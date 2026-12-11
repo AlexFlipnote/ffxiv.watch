@@ -16,8 +16,9 @@ listing({
   done: "vistas",
 
   mapNote: (vista) => [
-    `${vista.name}: use the `,
-    Object.assign(document.createElement("strong"), { textContent: vista.emote }),
+    Object.assign(document.createElement("span"), { translate: false, textContent: vista.name }),
+    ": use the ",
+    Object.assign(document.createElement("strong"), { translate: false, textContent: vista.emote }),
     " emote here"
   ],
 

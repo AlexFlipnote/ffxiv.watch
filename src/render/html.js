@@ -38,6 +38,14 @@ const WEATHER_ZONES = new Set(readData("weather.json").map((z) => z.name))
 export const weatherUrl = (zone) => WEATHER_ZONES.has(zone) ? `/weather/${slug(zone)}/` : null
 
 /**
+ * A name from the game, an item's, a zone's, a quest's, that a translator (Chrome's, say) is told to leave as it is: the
+ * game says it in English, so a translated one can't be found in it.
+ * @param {string | Html} text
+ * @returns {Html}
+ */
+export const gameName = (text) => html`<span translate="no">${text}</span>`
+
+/**
  * The expansion filter's options, in the page so the select has its width before the script runs: filled in later,
  * a phone wraps it onto a line of its own and the page under it jumps.
  * @param {{ name: string, file: string }[]} expansions From readExpansions
@@ -45,7 +53,7 @@ export const weatherUrl = (zone) => WEATHER_ZONES.has(zone) ? `/weather/${slug(z
  * @returns {Html}
  */
 export const expansionOptions = (expansions, selected) => html`<option value="">All</option>${expansions.map((e) =>
-  html`<option value="${e.file}"${e.file === selected && html` selected`}>${e.name}</option>`)}`
+  html`<option value="${e.file}" translate="no"${e.file === selected && html` selected`}>${e.name}</option>`)}`
 
 /**
  * The game's text, which marks *italic* and **bold**, and breaks lines with \n.
@@ -99,7 +107,7 @@ export const collectableChip = (entry) => entry.collectable && html`<span class=
 export const scripCard = (scrips) => scrips && html`
     <div class="scrip-card">
       <img class="bait-icon" src="${gameIcon(scrips.icon)}" alt="" width="24" height="24">
-      <strong>${scrips.name}s</strong>${scrips.tiers.map(([at, count]) => html`
+      <strong translate="no">${scrips.name}s</strong>${scrips.tiers.map(([at, count]) => html`
       <span class="scrip-tier" title="${count} scrips at ${at} collectability"><strong>${count}</strong> at ${at}</span>`)}
     </div>`
 
@@ -189,7 +197,7 @@ export function howOften(entry, verb) {
  * @returns {Html}
  */
 const place = (entry) =>
-  html`<div class="place"><span class="zone">${entry.zone}</span>${entry.spot ? html`<span class="spot">${entry.spot}</span>` : ""}</div>`
+  html`<div class="place" translate="no"><span class="zone">${entry.zone}</span>${entry.spot ? html`<span class="spot">${entry.spot}</span>` : ""}</div>`
 
 /**
  * What a detail page's alarm is for, by the same id as its list row's.
@@ -287,7 +295,7 @@ export function listRows(list, expansions, shown, idOf, row, linksOf) {
   return {
     rows,
     rowFiles: JSON.stringify(rowFiles),
-    links: html`${[...links].map(([url, name]) => html`<a href="${url}">${name}</a>\n`)}`,
+    links: html`${[...links].map(([url, name]) => html`<a href="${url}" translate="no">${name}</a>\n`)}`,
     files
   }
 }
@@ -338,7 +346,7 @@ export const doneButton = (id, name = null) =>
 export const pager = (prev, next, label) => html`
 <nav class="detail-pager" aria-label="${label}">
   ${[[prev, "prev"], [next, "next"]].map(([to, direction]) => to
-    ? html`<a class="detail-${direction}-link" href="${to.url}" rel="${direction}">${to.text}</a>`
+    ? html`<a class="detail-${direction}-link" href="${to.url}" rel="${direction}" translate="no">${to.text}</a>`
     : html`<span></span>`)}
 </nav>`
 
@@ -358,10 +366,10 @@ export const facts = (rows) => html`
  * @returns {[string, any][]}
  */
 export const locationFacts = (entry) => [
-  ["Zone", weatherUrl(entry.zone) ? html`<a href="${weatherUrl(entry.zone)}">${entry.zone}</a>` : entry.zone],
-  ["Spot", entry.spot],
+  ["Zone", weatherUrl(entry.zone) ? html`<a href="${weatherUrl(entry.zone)}" translate="no">${entry.zone}</a>` : gameName(entry.zone)],
+  ["Spot", entry.spot && gameName(entry.spot)],
   ["Coordinates", entry.map && coordinates(entry.map)],
-  ["Aetheryte", entry.aetheryte?.name]
+  ["Aetheryte", entry.aetheryte && gameName(entry.aetheryte.name)]
 ]
 
 // How many windows the list under the countdown shows, the current one included. js/utils/detail.js counts the rows
@@ -370,7 +378,7 @@ const UPCOMING = 5
 /**
  * A countdown to the next window, filled in by js/utils/detail.js, with the ET times written out under it.
  * @param {string | null} data JSON for the page's script to work the windows out from, null when it's always up
- * @param {string} when The times as text, for search engines and before the script runs
+ * @param {string | Html} when The times as text, for search engines and before the script runs
  * @param {string | null} [often] How often it's up, see howOften, under the windows
  * @param {{ id: string, name: string, place: string }} [alarm] What its alarm is for, see alarmFor
  * @returns {Html}

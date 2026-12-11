@@ -1,6 +1,6 @@
 import "./utils/navbar.js"
 import { maintenanceBars } from "./utils/maintenance.js"
-import { everyTick, formatCountdown, setText, setTime } from "./utils/time.js"
+import { everyTick, setCountdown, setText, setTime } from "./utils/time.js"
 
 const renderMaintenance = maintenanceBars()
 
@@ -52,13 +52,13 @@ everyTick((ms) => {
     if (card.endTime) setTime(card.endTime, new Date(card.end), date)
     if (!started) {
       setText(card.state, "Starts in")
-      setText(card.countdown, formatCountdown(card.start - ms))
+      setCountdown(card.countdown, card.start - ms)
     } else if (card.end === null) {
       setText(card.state, "Until")
       setText(card.countdown, `Patch ${card.until}`)
     } else {
       setText(card.state, "Ends in")
-      setText(card.countdown, formatCountdown(card.end - ms))
+      setCountdown(card.countdown, card.end - ms)
     }
   }
   now.closest("section").hidden = !now.children.length

@@ -69,6 +69,7 @@ function modeDot(map) {
 export function mapName(map) {
   const span = document.createElement("span")
   span.className = "pvp-name"
+  span.translate = false
   span.append(...modeDot(map), map)
   return span
 }

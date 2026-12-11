@@ -1,5 +1,5 @@
 import {
-  alarmFor, chip, detailTimer, doneButton, etWindows, expansionOptions, facts, gameText, howOften,
+  alarmFor, chip, detailTimer, doneButton, etWindows, expansionOptions, facts, gameName, gameText, howOften,
   html, listRow, listRows, locationFacts, mapFigure, pager, readData,
   readExpansions, slug
 } from "./html.js"
@@ -29,18 +29,28 @@ function unlockText(unlock) {
 }
 
 /**
+ * unlockText for the page, the quests' names left untranslated.
+ * @param {{ quest: string, after: string[], vistas?: number }} unlock
+ * @returns {import("./html.js").Html}
+ */
+function unlockHtml(unlock) {
+  const needs = [...unlock.after.map(gameName), unlock.vistas && `vistas #001 to ${vistaNumber({ number: unlock.vistas })}`].filter(Boolean)
+  return html`${gameName(unlock.quest)}${needs.length > 0 && html`, which needs ${needs.map((n, i) => html`${i > 0 && " and "}${n}`)} first`}`
+}
+
+/**
  * @param {string} emote "Lookout"
  * @param {{ emoteCommand?: string }} text Its entry in sightseeing-text.json
  * @returns {import("./html.js").Html} "Lookout /lookout", the command dimmed
  */
-const emoteFact = (emote, text) => html`${emote}${text.emoteCommand && html` <span class="emote-command">${text.emoteCommand}</span>`}`
+const emoteFact = (emote, text) => html`${gameName(emote)}${text.emoteCommand && html` <span class="emote-command" translate="no">${text.emoteCommand}</span>`}`
 
 /**
  * @param {object} vista
  * @returns {import("./html.js").Html[]}
  */
 const vistaTags = (vista) => [
-  chip(vista.emote),
+  chip(gameName(vista.emote)),
   ...(vista.weather ?? []).map((w) => chip(w, "chip-accent")),
   vista.level && chip(`Lv.${vista.level}`),
   vista.unlock && chip("Quest", "chip-warning", `Unlocked by the quest ${unlockText(vista.unlock)}`)
@@ -64,7 +74,7 @@ function vistaWhen(vista) {
  * @returns {import("./html.js").Html}
  */
 const vistaRow = (id, key, vista, icon) => listRow(key, vista, html`
-    <div class="vista-name">${doneButton(id)}<span class="vista-number">${vistaNumber(vista)}</span><strong><a href="${vistaUrl(vista)}">${vista.name}</a></strong></div>
+    <div class="vista-name">${doneButton(id)}<span class="vista-number">${vistaNumber(vista)}</span><strong><a href="${vistaUrl(vista)}" translate="no">${vista.name}</a></strong></div>
     <div class="tags">${vistaTags(vista)}</div>`, (vista.times || vista.weather) && icon)
 
 /**
@@ -121,8 +131,8 @@ export function vistaPages() {
       <div class="item-heading">
         ${text[vista.name].emoteIcon && html`<img class="item-icon" src="${gameIcon(text[vista.name].emoteIcon)}" alt="${vista.emote} emote" width="44" height="44">`}
         <div>
-          <p class="detail-kicker">${expansion.name} sightseeing log ${vistaNumber(vista)}</p>
-          <div class="detail-title-row"><h1 class="detail-title">${name}</h1>${doneButton(id, name)}</div>
+          <p class="detail-kicker">${gameName(expansion.name)} sightseeing log ${vistaNumber(vista)}</p>
+          <div class="detail-title-row"><h1 class="detail-title" translate="no">${name}</h1>${doneButton(id, name)}</div>
         </div>
       </div>
       <blockquote class="detail-quote">${gameText(text[vista.name].impression)}</blockquote>
@@ -132,7 +142,7 @@ export function vistaPages() {
   </div>
   ${vista.map && mapFigure(vista, `${name}: use the ${vista.emote} emote here`)}
   ${detailTimer(timed ? JSON.stringify({ zone: vista.zone, times: vista.times, weather: vista.weather }) : null, when, timed && howOften(vista, "Up"), alarmFor(`vista:${id}`, name, vista, text[vista.name].emoteIcon))}
-  ${facts([["Emote", vista.emote && emoteFact(vista.emote, text[vista.name])], ...locationFacts(vista), ["Level", vista.level], ["Unlocked by", vista.unlock && unlockText(vista.unlock)]])}
+  ${facts([["Emote", vista.emote && emoteFact(vista.emote, text[vista.name])], ...locationFacts(vista), ["Level", vista.level], ["Unlocked by", vista.unlock && unlockHtml(vista.unlock)]])}
 </section>
 ${pager(pagerTo(all[i - 1], expansion), pagerTo(all[i + 1], expansion), "Previous and next vista")}`,
       sources: ["js/data/sightseeing-text.json", ...new Set([all[i - 1], all[i], all[i + 1]].filter(Boolean).map((e) => `js/data/sightseeing/${e.expansion.file}.json`))]

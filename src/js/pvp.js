@@ -1,6 +1,6 @@
 import "./utils/navbar.js"
 import { crystallineConflictAt, fillNow, frontlineAt, mapName, backdropOf } from "./utils/pvp.js"
-import { everyTick, formatCountdown, setText, setTime } from "./utils/time.js"
+import { everyTick, setCountdown, setTime } from "./utils/time.js"
 
 /**
  * @typedef {object} Card
@@ -56,7 +56,7 @@ everyTick((now) => {
       c.shown = on.start
       fill(c, on)
     }
-    setText(c.countdown, formatCountdown(on.end - now))
+    setCountdown(c.countdown, on.end - now)
     for (const li of c.upcoming.children) setTime(li.querySelector("time"), new Date(+li.dataset.start), new Date(now))
   }
   document.querySelector(".pvp-pending")?.classList.remove("pvp-pending")

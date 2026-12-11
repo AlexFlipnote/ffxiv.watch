@@ -3,7 +3,7 @@ import { alarmBell } from "./alarmBells.js"
 import { CELEBRATE_MS, doneChecks, HIDE_DONE_KEY } from "./done.js"
 import { openMap } from "./mapModal.js"
 import { load, onStored } from "./storage.js"
-import { everyTick, formatCountdown, setText, setTime } from "./time.js"
+import { everyTick, setCountdown, setText, setTime } from "./time.js"
 
 /**
  * When an entry is up, in Earth ms. `{ always: true }` for no time limit, null when nothing is coming.
@@ -355,7 +355,7 @@ export function listing({ expansions, loadChunk, idOf, selects, search, body, em
       if (group.filled && !shownHeaders.has(group.header)) continue
       group.filled = true
       if (state === "open" || state === "later") {
-        setText(group.countdown, formatCountdown((w.open ? w.end : w.start) - now))
+        setCountdown(group.countdown, (w.open ? w.end : w.start) - now)
         // Up now, only the end is shown, "Up until 21:03", so its day goes by today's instead
         const start = new Date(w.start)
         setTime(group.from, start, date)

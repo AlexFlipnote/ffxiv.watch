@@ -1,6 +1,6 @@
 import "./utils/navbar.js"
 import { backdropOf, CRYSTALLINE_CONFLICT, crystallineConflictAt, fillNow, FRONTLINE, frontlineAt, mapName } from "./utils/pvp.js"
-import { everyTick, formatCountdown, formatDate, formatEnGB, setText } from "./utils/time.js"
+import { everyTick, formatDate, formatEnGB, setCountdown } from "./utils/time.js"
 
 // The Frontline and Crystalline Conflict pages: the map on now, and a month of days or a day of hours to step through
 
@@ -15,7 +15,7 @@ const title = main.querySelector(".pvp-schedule-title")
 const days = main.querySelector(".pvp-days")
 const nowTag = daily ? "Today" : "Now"
 // The rotation's order, its place in it ("Day 3") kept for when it's not the one on anymore
-const cycle = [...main.querySelectorAll(".pvp-cycle li")].map((li) => ({ li, slot: li.querySelector(".pvp-slot"), text: li.querySelector(".pvp-slot").textContent }))
+const cycle = [...main.querySelectorAll(".pvp-cycle li")].map((li) => ({ li, slot: li.querySelector(".pvp-slot"), text: li.querySelector(".pvp-slot").dataset.slot }))
 
 // Months from this one, or days from today
 let offset = 0
@@ -119,6 +119,6 @@ everyTick((time) => {
     for (const el of main.querySelectorAll(".pvp-reset")) el.textContent = formatDate(new Date(on.end), new Date(on.end))
     fill(time)
   }
-  setText(countdown, formatCountdown(on.end - time))
+  setCountdown(countdown, on.end - time)
   main.classList.remove("pvp-pending")
 })

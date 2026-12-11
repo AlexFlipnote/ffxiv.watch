@@ -1,5 +1,5 @@
 import { load, onStored } from "./storage.js"
-import { formatCountdown, setText } from "./time.js"
+import { formatCountdown, setCountdown, setText } from "./time.js"
 
 /*
   The alarms, kept in localStorage as JSON under "alarms". Each has its ET times and, when it waits for weather, its
@@ -87,7 +87,12 @@ export function paintStrip(count, w, now) {
   const name = w?.name ?? "Next alarm"
   const next = strip.querySelector(".alarm-strip-next")
   const text = !w ? "Nothing in the next 30 days" : open ? `${name} is up now` : `${name} up in ${formatCountdown(w.start - now)}`
-  setText(next, text)
+  // The name apart from the rest, for a translator to leave as the game says it
+  if (!next.firstElementChild) next.replaceChildren(Object.assign(document.createElement("span"), { translate: false }), document.createElement("span"))
+  const [nameEl, statusEl] = next.children
+  setText(nameEl, w ? name : "")
+  if (w && !open) setCountdown(statusEl, w.start - now, { before: " up in " })
+  else setText(statusEl, w ? " is up now" : text)
   next.classList.toggle("alarms-open", open)
   setText(strip.querySelector(".alarm-strip-count"), `${count} alarm${count === 1 ? "" : "s"}`)
   strip.setAttribute("aria-label", `${count} alarm${count === 1 ? "" : "s"}, ${text}`)

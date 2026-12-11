@@ -3,7 +3,7 @@ import { closable } from "./utils/dialog.js"
 import { maintenanceBars } from "./utils/maintenance.js"
 import { ordinal, toEorzea } from "./utils/eorzea.js"
 import { pickRegion, regions } from "./utils/regions.js"
-import { everyTick, formatCountdown, formatEnGB, gmtOffset, hour12, setText, setTime } from "./utils/time.js"
+import { everyTick, formatEnGB, gmtOffset, hour12, setCountdown, setText, setTime } from "./utils/time.js"
 import { getAllTimerStates } from "./utils/timers.js"
 
 const container = document.getElementById("timers")
@@ -61,7 +61,7 @@ function bindCard(timer) {
 function updateCard(els, timer, now) {
   els.card.classList.toggle("open", timer.open)
   setText(els.title, timer.title)
-  setText(els.countdown, formatCountdown(timer.target - now))
+  setCountdown(els.countdown, timer.target - now)
   setText(els.targetLabel, `${timer.targetLabel}:`)
   setTime(els.targetDate, new Date(timer.target), new Date(now))
   if (els.sideCol.hidden !== !timer.note) els.sideCol.hidden = !timer.note

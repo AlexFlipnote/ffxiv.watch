@@ -2,7 +2,7 @@ import "./navbar.js"
 import { alarmBell } from "./alarmBells.js"
 import { doneChecks } from "./done.js"
 import { openMap } from "./mapModal.js"
-import { everyTick, formatCountdown, setText, setTime } from "./time.js"
+import { everyTick, setCountdown, setText, setTime } from "./time.js"
 
 /**
  * @typedef {object} WindowSource What a timer on a detail page works its windows out with
@@ -65,7 +65,7 @@ function detailTimers(windowsOf) {
 
       timer.el.classList.toggle("detail-open", w.open)
       setText(timer.state, w.open ? "Up now, ends in" : "Up in")
-      setText(timer.countdown, formatCountdown((w.open ? w.end : w.start) - now))
+      setCountdown(timer.countdown, (w.open ? w.end : w.start) - now)
 
       if (timer.listed[0]?.start !== w.start) relist(timer, w)
       timer.listed.forEach((listed, i) => {
@@ -95,9 +95,8 @@ function windowHints(windowsOf) {
     for (const hint of hints) {
       const w = hint.current(now)
       hint.el.classList.toggle("window-hint-open", Boolean(w?.open))
-      setText(hint.el, !w ? "(nothing in the next 30 days)"
-        : w.open ? `(up now, ends in ${formatCountdown(w.end - now)})`
-          : `(up in ${formatCountdown(w.start - now)})`)
+      if (!w) setText(hint.el, "(nothing in the next 30 days)")
+      else setCountdown(hint.el, (w.open ? w.end : w.start) - now, { before: w.open ? "(up now, ends in " : "(up in ", after: ")" })
     }
   }
 }

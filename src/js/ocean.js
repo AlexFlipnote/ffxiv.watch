@@ -1,5 +1,5 @@
 import "./utils/navbar.js"
-import { everyTick, formatCountdown, setText, setTime } from "./utils/time.js"
+import { everyTick, setCountdown, setText, setTime } from "./utils/time.js"
 import { BOARDING, VOYAGE, voyageAt } from "./utils/voyages.js"
 
 // The voyages listed after the next one
@@ -27,7 +27,7 @@ const routes = [...document.querySelectorAll(".ocean-route")].map((el) => ({
 function stopPart(stop) {
   const part = Object.assign(document.createElement("span"), { className: "ocean-stop-part" })
   part.append(
-    Object.assign(document.createElement("a"), { href: anchors.get(stop.place) ?? "#", textContent: stop.place }),
+    Object.assign(document.createElement("a"), { href: anchors.get(stop.place) ?? "#", translate: false, textContent: stop.place }),
     Object.assign(document.createElement("span"), { className: `chip ocean-time ocean-${stop.time.toLowerCase()}`, textContent: stop.time })
   )
   return part
@@ -43,7 +43,7 @@ function blueChip(stop) {
   const blue = blueFish.get(stop.place)
   if (!blue || blue.time !== stop.time) return []
   return [Object.assign(document.createElement("a"), {
-    className: "chip chip-gold ocean-blue-chip", href: blue.url, textContent: blue.name, title: `Blue fish, ${blue.name} bites here at ${stop.time.toLowerCase()}`
+    className: "chip chip-gold ocean-blue-chip", href: blue.url, translate: false, textContent: blue.name, title: `Blue fish, ${blue.name} bites here at ${stop.time.toLowerCase()}`
   })]
 }
 
@@ -65,7 +65,7 @@ function fillVoyages(start) {
     li.dataset.start = time
     li.append(document.createElement("time"), ...routes.map(({ route }) => {
       const line = Object.assign(document.createElement("span"), { className: "ocean-schedule-route" })
-      line.append(Object.assign(document.createElement("strong"), { textContent: route === "indigo" ? "Indigo" : "Ruby" }))
+      line.append(Object.assign(document.createElement("strong"), { translate: false, textContent: route === "indigo" ? "Indigo" : "Ruby" }))
       line.append(...voyageAt(route, time).stops.map(stopPart))
       return line
     }))
@@ -85,7 +85,7 @@ everyTick((now) => {
   }
 
   setText(state, boarding ? "Boarding, closes in" : "Next voyage in")
-  setText(countdown, formatCountdown((boarding ? start + BOARDING : start) - now))
+  setCountdown(countdown, (boarding ? start + BOARDING : start) - now)
   setTime(when, new Date(start), new Date(now))
   for (const li of schedule.children) setTime(li.firstChild, new Date(+li.dataset.start), new Date(now))
   // The build's stand-ins are replaced, see src/data/ocean.js

@@ -3,7 +3,7 @@
   <x-if value="event.image"><a class="event-banner" href="{{ event.url }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="{{ event.image }}" width="720" height="188" alt="" loading="lazy"></a></x-if>
   <div class="event-body">
     <div class="event-head">
-      <h3 class="event-title"><a href="{{ event.url }}" target="_blank" rel="noopener">{{ event.name }}</a></h3>
+      <h3 class="event-title"><a href="{{ event.url }}" target="_blank" rel="noopener" translate="no">{{ event.name }}</a></h3>
       <p class="event-countdown"><span class="detail-state">{{ event.state }}</span> <strong>{{ event.countdown }}</strong></p>
     </div>
     <p class="event-when"><time datetime="{{ event.startIso }}">{{ event.startText }}</time><span class="no-js"> UTC</span> - <x-if value="event.endIso"><time datetime="{{ event.endIso }}">{{ event.endText }}</time><span class="no-js"> UTC</span></x-if><x-if not="event.endIso">until Patch {{ event.until }}</x-if></p>

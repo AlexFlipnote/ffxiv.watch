@@ -1,4 +1,4 @@
-import { formatCountdown, setText, setTime } from "./time.js"
+import { setCountdown, setText, setTime } from "./time.js"
 
 export const MAINTENANCE_AHEAD = 7 * 24 * 60 * 60 * 1000
 
@@ -52,7 +52,7 @@ export function maintenanceBars() {
       setTime(bar.startTime, new Date(bar.start), date)
       setTime(bar.endTime, new Date(bar.end), date, { from: new Date(bar.start) })
       setText(bar.state, started ? "Back in" : "Starts in")
-      setText(bar.countdown, formatCountdown((started ? bar.end : bar.start) - now))
+      setCountdown(bar.countdown, (started ? bar.end : bar.start) - now)
       return true
     })
   }

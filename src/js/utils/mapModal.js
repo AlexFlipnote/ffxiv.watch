@@ -127,12 +127,17 @@ export function openMap(entry) {
     marker.title = `${a.name} aetheryte`
   })
   if (aetherytes.length) {
-    aetheryteName.textContent = entry.aetherytes
-      ? `Aetheryte${aetherytes.length > 1 ? "s" : ""}: ${aetherytes.map((a) => a.name).join(", ")}`
-      : `Nearest aetheryte: ${aetherytes[0].name}`
+    // The names left untranslated, as the game says them
+    aetheryteName.replaceChildren(
+      entry.aetherytes ? `Aetheryte${aetherytes.length > 1 ? "s" : ""}: ` : "Nearest aetheryte: ",
+      Object.assign(document.createElement("span"), { translate: false, textContent: aetherytes.map((a) => a.name).join(", ") })
+    )
   }
 
-  note.replaceChildren(...[entry.note ?? []].flat())
+  // Text on its own is the names of what's there, a translator is told to leave them. A list says which parts are
+  note.replaceChildren(...(typeof entry.note === "string"
+    ? [Object.assign(document.createElement("span"), { translate: false, textContent: entry.note })]
+    : [entry.note ?? []].flat()))
   note.hidden = !entry.note
   modal.showModal()
   // Once it's on the page, the frame has no size before

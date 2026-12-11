@@ -1,5 +1,5 @@
 import "./utils/navbar.js"
-import { everyTick, formatCountdown, setText, setTime } from "./utils/time.js"
+import { everyTick, setCountdown, setText, setTime } from "./utils/time.js"
 import { getAllTimerStates, phaseChanges, TIMERS } from "./utils/timers.js"
 
 const now = document.querySelector(".reset-now")
@@ -24,7 +24,7 @@ function fillDates(time) {
 let shownTarget = null
 everyTick((time) => {
   const timer = getAllTimerStates(time).find((t) => t.id === definition.id)
-  setText(countdown, formatCountdown(timer.target - time))
+  setCountdown(countdown, timer.target - time)
   setTime(at, new Date(timer.target), new Date(time))
   document.querySelector(".reset-pending")?.classList.remove("reset-pending")
 

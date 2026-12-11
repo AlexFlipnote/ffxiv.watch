@@ -1,7 +1,7 @@
 import {
   alarmFor, chip, collectableChip, detailTimer, doneButton,
   etWindows, expansionOptions, facts,
-  gameText, howOften, html, listRow, listRows,
+  gameName, gameText, howOften, html, listRow, listRows,
   locationFacts, mapFigure, pager, readData, readExpansions,
   scripCard, slug, spanText, xivIcon
 } from "./html.js"
@@ -120,7 +120,7 @@ const fishTags = (fish) => [
     : chip(`${fish.method === "Spearfishing" ? "Spearfishing" : "Fisher"} Lv.${fish.level}`),
   weatherText(fish) && chip(weatherText(fish), "chip-accent", `Bites ${whenText(fish)}`),
   fish.predators && chip("Intuition", "chip-warning", `Catch ${predatorText(fish)} first`),
-  fish.folklore && chip(fish.folklore)
+  fish.folklore && chip(gameName(fish.folklore))
 ]
 
 /**
@@ -130,7 +130,7 @@ const fishTags = (fish) => [
  * @returns {import("./html.js").Html}
  */
 const fishRow = (key, fish, info) => listRow(key, fish, html`
-    <div class="gathering-items"><span class="done-entry">${doneButton(fish.id)}<a class="gathering-item" href="${fishUrl(fish)}"><strong>${fish.name}</strong>${collectableChip(fish)}</a></span></div>
+    <div class="gathering-items"><span class="done-entry">${doneButton(fish.id)}<a class="gathering-item" href="${fishUrl(fish)}"><strong translate="no">${fish.name}</strong>${collectableChip(fish)}</a></span></div>
     <div class="tags">${fishTags(fish)}</div>`, (isTimed(fish) || fish.ocean) && info[fish.id].icon)
 
 /**
@@ -184,7 +184,7 @@ function fishSeo(fish) {
  * @param {object} info fishing-items.json
  * @returns {import("./html.js").Html} The catch path, each step with its icon, a fish with a page linked
  */
-const baitPath = (fish, paged, info) => html`<span class="bait-path">${fish.bait.map((step, i) => html`${i > 0 && html`<span class="bait-arrow" role="img" aria-label="then">›</span>`}${step.map((b, j) => html`${j > 0 && " or "}<span class="bait-step">${baitIcon(b.id, info)}${paged.has(b.id) ? html`<a href="${fishUrl(b)}">${b.name}</a>` : b.name}</span>`)}`)}</span>`
+const baitPath = (fish, paged, info) => html`<span class="bait-path">${fish.bait.map((step, i) => html`${i > 0 && html`<span class="bait-arrow" role="img" aria-label="then">›</span>`}${step.map((b, j) => html`${j > 0 && " or "}<span class="bait-step">${baitIcon(b.id, info)}${paged.has(b.id) ? html`<a href="${fishUrl(b)}" translate="no">${b.name}</a>` : gameName(b.name)}</span>`)}`)}</span>`
 
 /**
  * @param {object} [fish] A fish needed for intuition
@@ -204,12 +204,12 @@ function fishIntro(fish, paged, info, expansion) {
   const howTo = [
     ["Bait", fish.bait && baitPath(fish, paged, info)],
     ["Gig", fish.gig],
-    ["Hookset", fish.hookset && withIcon(`${fish.hookset} Hookset`, fish.hookset)],
+    ["Hookset", fish.hookset && withIcon(`${fish.hookset} Hookset`, gameName(fish.hookset))],
     ["Tug", fish.tug && tugMarks(fish.tug)],
-    ["Lure", fish.lure && withIcon(`${fish.lure} Lure`, fish.lure)],
+    ["Lure", fish.lure && withIcon(`${fish.lure} Lure`, gameName(fish.lure))],
     ["Fish Eyes", fish.fishEyes && withIcon("Fish Eyes", "Lets it bite outside its times")],
     ["Snagging", fish.snagging && withIcon("Snagging", "Needed")],
-    ["Folklore", fish.folklore && withIcon("Folklore", fish.folklore)]
+    ["Folklore", fish.folklore && withIcon("Folklore", gameName(fish.folklore))]
   ]
 
   return html`
@@ -224,11 +224,11 @@ function fishIntro(fish, paged, info, expansion) {
     `Item level ${info[fish.id].level}`,
     fish.patch && patchText(fish.patch)
   ].filter(Boolean).join(" · ")}</p>
-        <div class="detail-title-row"><h1 class="detail-title">${fish.name}</h1>${doneButton(fish.id, fish.name)}</div>
+        <div class="detail-title-row"><h1 class="detail-title" translate="no">${fish.name}</h1>${doneButton(fish.id, fish.name)}</div>
       </div>
     </div>
     <div class="detail-text">${gameText(info[fish.id].description ?? "")}</div>
-    <div class="tags">${fishTags(fish)}${fish.collectable && chip(html`${xivIcon("collectable")} Collectable`, "chip-accent")}${chip(expansion)}</div>${scripCard(info[fish.id].scrips)}
+    <div class="tags">${fishTags(fish)}${fish.collectable && chip(html`${xivIcon("collectable")} Collectable`, "chip-accent")}${chip(gameName(expansion))}</div>${scripCard(info[fish.id].scrips)}
   </header>
   ${howTo.some(([, value]) => value) && html`<section class="item-about">
     <h2 class="detail-subtitle">How to catch it</h2>
@@ -242,7 +242,7 @@ function fishIntro(fish, paged, info, expansion) {
  * @param {object} info fishing-items.json
  * @returns {import("./html.js").Html}
  */
-const fishLinks = (list, info) => html`<span class="detail-list">${list.map((f) => html`<span class="bait-step">${baitIcon(f.id, info)}<a href="${fishUrl(f)}">${f.name}</a></span>`)}</span>`
+const fishLinks = (list, info) => html`<span class="detail-list">${list.map((f) => html`<span class="bait-step">${baitIcon(f.id, info)}<a href="${fishUrl(f)}" translate="no">${f.name}</a></span>`)}</span>`
 
 /**
  * Where it bites: its timer and spot, next to the map.
@@ -263,9 +263,9 @@ function spotCard(fish, info, others, paged) {
   ${facts([
     ...oceanFacts(fish),
     // Next to the timer, as it's caught before the window
-    ["Intuition", fish.predators && html`<span class="bait-path">Catch ${fish.predators.map((p, i) => html`${i > 0 && " and "}${p.count}x <span class="bait-step">${baitIcon(p.id, info)}${paged.has(p.id) ? html`<a href="${fishUrl(p)}">${p.name}</a>` : p.name}</span> ${predatorWindow(paged.get(p.id))}`)} first${fish.intuition && `, it lasts ${duration(fish.intuition)}`}</span>`],
+    ["Intuition", fish.predators && html`<span class="bait-path">Catch ${fish.predators.map((p, i) => html`${i > 0 && " and "}${p.count}x <span class="bait-step">${baitIcon(p.id, info)}${paged.has(p.id) ? html`<a href="${fishUrl(p)}" translate="no">${p.name}</a>` : gameName(p.name)}</span> ${predatorWindow(paged.get(p.id))}`)} first${fish.intuition && `, it lasts ${duration(fish.intuition)}`}</span>`],
     ...locationFacts(fish),
-    ["Also bites at", info[fish.id].alsoAt && html`<span class="detail-list">${info[fish.id].alsoAt.map((s) => html`<span>${s}</span>`)}</span>`],
+    ["Also bites at", info[fish.id].alsoAt && html`<span class="detail-list">${info[fish.id].alsoAt.map((s) => html`<span translate="no">${s}</span>`)}</span>`],
     ["Also same tug", fish.tug && (shared.length ? fishLinks(shared, info) : `None, every ${fish.tug} tug here is this fish`)],
     ["Also here", rest.length && fishLinks(rest, info)]
   ])}
@@ -297,8 +297,8 @@ function voyagesOften(ocean) {
 const oceanTimer = (fish, info) => detailTimer(
   JSON.stringify({ ocean: { stop: fish.ocean.stop, time: fish.ocean.time } }),
   fish.ocean.time
-    ? `Bites on voyages that reach ${fish.ocean.stop} at ${fish.ocean.time.toLowerCase()}`
-    : `Bites on every voyage that stops at ${fish.ocean.stop}`,
+    ? html`Bites on voyages that reach ${gameName(fish.ocean.stop)} at ${fish.ocean.time.toLowerCase()}`
+    : html`Bites on every voyage that stops at ${gameName(fish.ocean.stop)}`,
   voyagesOften(fish.ocean),
   alarmFor(`fish:${fish.id}`, fish.name, fish, info[fish.id].icon)
 )
@@ -308,7 +308,7 @@ const oceanTimer = (fish, info) => detailTimer(
  * @returns {[string, any][]} Where on the voyage it bites, for an ocean fish
  */
 const oceanFacts = (fish) => fish.ocean ? [
-  ["Stop", html`<a href="/ocean-fishing/#${slug(fish.ocean.stop)}">${fish.ocean.stop}</a>`],
+  ["Stop", html`<a href="/ocean-fishing/#${slug(fish.ocean.stop)}" translate="no">${fish.ocean.stop}</a>`],
   ["Bites", fish.ocean.spectral ? "In the spectral current" : "Outside the spectral current"],
   ["Voyages", html`<a href="/ocean-fishing/">The next voyages and the time of day at each stop</a>`]
 ] : []

@@ -1,7 +1,7 @@
 import "./utils/navbar.js"
 import { pickRegion, regions } from "./utils/regions.js"
 import { FASHION_REPORT, gatesAfter, openTournaments, phaseAt, TOURNAMENT, tournaments } from "./utils/saucer.js"
-import { everyTick, formatCountdown, setText, setTime } from "./utils/time.js"
+import { everyTick, setCountdown, setText, setTime } from "./utils/time.js"
 import { getAllTimerStates, TIMERS } from "./utils/timers.js"
 
 const JUMBO = TIMERS.find((t) => t.id === "jumbo_cactpot")
@@ -47,7 +47,7 @@ regionBtns.forEach((btn, i) => btn.addEventListener("click", () => {
  */
 function updateHead(els, state, target, now) {
   setText(els.state, state)
-  setText(els.countdown, formatCountdown(target - now))
+  setCountdown(els.countdown, target - now)
 }
 
 /**
@@ -82,7 +82,8 @@ function row(start, chips) {
  * @returns {HTMLSpanElement}
  */
 function chip(text, where) {
-  const el = Object.assign(document.createElement("span"), { className: "chip", textContent: text })
+  // A GATE's or ruleset's name, as the game says it
+  const el = Object.assign(document.createElement("span"), { className: "chip", translate: false, textContent: text })
   if (where) el.append(" ", Object.assign(document.createElement("span"), { className: "saucer-where", textContent: where }))
   return el
 }
