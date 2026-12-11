@@ -208,13 +208,37 @@ export function setText(el, text) {
   else el.textContent = text
 }
 
+// element -> the text node in its shadow root, see setTickingText
+const shadowTexts = new WeakMap()
+
+/**
+ * Sets the text of something that changes every second, a clock or a countdown's digits, in a shadow root of its own.
+ * A page translator (Chrome's, Edge's) watches the page and goes over all of it again after every change, even one in
+ * text it was told to leave alone, which on a long listing keeps a slower computer busy for as long as it's open. It
+ * can't see into a shadow root. A screen reader still reads it as the element's text. The page's HTML keeps the
+ * build's countdown, for crawlers and before the script runs.
+ * @param {HTMLDivElement | HTMLSpanElement} el One that can have a shadow root
+ * @param {string} text
+ */
+export function setTickingText(el, text) {
+  let node = shadowTexts.get(el)
+  if (!node) {
+    node = document.createTextNode(text)
+    el.attachShadow({ mode: "closed" }).append(node)
+    // The build's placeholder, "00:00:00", isn't shown any more
+    el.replaceChildren()
+    shadowTexts.set(el, node)
+  }
+  if (node.data !== text) node.data = text
+}
+
 // element -> its countdown's spans, see setCountdown
 const countdowns = new WeakMap()
 
 /**
  * Fills an element with a countdown, "2 days, 01:02:03", with words around it if given. Only the digits change each
- * second, in their own span a translator is told to leave alone, so the words are only written again when they change
- * and a translated page doesn't flip back to English every tick.
+ * second, out of a translator's sight (see setTickingText), so the words are only written again when they change and
+ * a translated page doesn't flip back to English every tick.
  * @param {HTMLElement} el
  * @param {number} ms
  * @param {{ before?: string, after?: string }} [words] "Up in ", ")"
@@ -234,6 +258,6 @@ export function setCountdown(el, ms, { before = "", after = "" } = {}) {
   }
   const { days, clock } = countdownParts(ms)
   setText(spans.words, before + days)
-  setText(spans.clock, clock)
+  setTickingText(spans.clock, clock)
   setText(spans.after, after)
 }

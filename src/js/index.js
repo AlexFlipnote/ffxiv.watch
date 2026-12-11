@@ -3,7 +3,7 @@ import { closable } from "./utils/dialog.js"
 import { maintenanceBars } from "./utils/maintenance.js"
 import { ordinal, toEorzea } from "./utils/eorzea.js"
 import { pickRegion, regions } from "./utils/regions.js"
-import { everyTick, formatEnGB, gmtOffset, hour12, setCountdown, setText, setTime } from "./utils/time.js"
+import { everyTick, formatEnGB, gmtOffset, hour12, setCountdown, setText, setTickingText, setTime } from "./utils/time.js"
 import { getAllTimerStates } from "./utils/timers.js"
 
 const container = document.getElementById("timers")
@@ -136,16 +136,16 @@ const timeOf = (date, utc) => formatEnGB(date, {
 function renderEarthClock(now) {
   const date = new Date(now)
 
-  setText(localTime, timeOf(date, false))
+  setTickingText(localTime, timeOf(date, false))
   setText(localZone, gmtOffset(date))
-  setText(serverTime, timeOf(date, true))
+  setTickingText(serverTime, timeOf(date, true))
 }
 
 /** @param {number} now */
 function renderEorzeaClock(now) {
   const et = toEorzea(now)
 
-  setText(etTime, `${pad(et.hours)}:${pad(et.minutes)}`)
+  setTickingText(etTime, `${pad(et.hours)}:${pad(et.minutes)}`)
   setText(etDate, `${ordinal(et.sun)} Sun of the ${et.moonName}`)
 }
 
