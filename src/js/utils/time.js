@@ -197,12 +197,16 @@ const written = new WeakMap()
 /**
  * Sets an element's text, skipping the write when it's already that. It checks against what it last wrote rather than
  * what's on the page: a translator (Chrome's, say) swaps the page's text for its own, and writing the English back
- * every tick would have the two fight over it, flipping between them.
+ * every tick would have the two fight over it, flipping between them. Text that's already right, from the build, is
+ * remembered as written too, or the next tick would see the translation and put the English back.
  * @param {HTMLElement} el
  * @param {string} text
  */
 export function setText(el, text) {
-  if ((written.get(el) ?? el.textContent) === text) return
+  if ((written.get(el) ?? el.textContent) === text) {
+    written.set(el, text)
+    return
+  }
   written.set(el, text)
   if (el.childNodes.length === 1 && el.firstChild.nodeType === Node.TEXT_NODE) el.firstChild.data = text
   else el.textContent = text
@@ -257,7 +261,8 @@ export function setCountdown(el, ms, { before = "", after = "" } = {}) {
     written.delete(el)
   }
   const { days, clock } = countdownParts(ms)
-  setText(spans.words, before + days)
-  setTickingText(spans.clock, clock)
+  const words = before + days
+  setText(spans.words, words.trimEnd())
+  setTickingText(spans.clock, words ? ` ${clock}` : clock)
   setText(spans.after, after)
 }
