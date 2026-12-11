@@ -22,14 +22,6 @@
     }
   ],
   "topics": {
-    "a5c6207a2b4f4c46266a195802ee7e0a426617b3": {
-      "updated": "2026-11-11T08:00:00Z",
-      "found": {
-        "url": "https://eu.finalfantasyxiv.com/lodestone/special/ffxvi/e86ytg2ko3",
-        "start": 1794988800000,
-        "end": 1796828340000
-      }
-    },
     "59552a0315a2484eb2d8fc18185b1a8ee6aa2547": {
       "updated": "2026-11-16T08:01:00Z",
       "found": null
@@ -112,6 +104,10 @@
     },
     "359845c2867ddf1f3aef8fab45e26e073dd48e50": {
       "updated": "2026-12-10T17:00:00Z",
+      "found": null
+    },
+    "49383bbfa8294bacb9af27f508c9e8f7589f65b0": {
+      "updated": "2026-12-11T07:00:00Z",
       "found": null
     }
   }
