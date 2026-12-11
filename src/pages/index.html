@@ -30,7 +30,7 @@
         <div class="{{ timer.class }}" data-id="{{ timer.id }}">
           <div class="timer-header">
             <h2 class="title"><x-if value="timer.page"><a href="{{ timer.page }}">{{ timer.name }}</a></x-if><x-if not="timer.page">{{ timer.name }}</x-if></h2>
-            <button class="info-btn" title="Details" aria-label="Details about {{ timer.name }}">i</button>
+            <button class="info-btn" title="Details" aria-label="Details about {{ timer.name }}"></button>
           </div><x-if value="timer.regions">
           <div class="region-picker" role="group" aria-label="Region">
             <x-each items="timer.regions" as="region"><button class="region-btn">{{ region }}</button></x-each>
