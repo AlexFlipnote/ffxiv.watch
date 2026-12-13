@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <x-html src="partials/head.html"/>
+    <x-seo
+      title="FFXIV Maintenance Countdown: When the Servers Are Back"
+      description="When the next FFXIV maintenance starts and when the servers are back, counted down in your local time, from the Lodestone."
+      section="Events"
+      name="Maintenance"
+    />
+    <!-- A module waits for the page like defer, from here it downloads while the rest of the page does -->
+    <x-js src="/js/maintenance.js" module/>
+  </head>
+
+  <body>
+    <x-html src="partials/navbar.html"/>
+
+    <div class="page">
+      <main class="listing events maintenance-page events-pending">
+        <a class="backlink" href="/events/">Events</a>
+        <header class="listing-intro">
+          <h1 class="listing-title">Maintenance</h1>
+          <p class="listing-lead">When the next All Worlds maintenance starts and when the servers are back, in your local time, from the Lodestone.</p>
+        </header>
+        <section class="events-section" id="maintenance-upcoming" aria-labelledby="maintenance-upcoming-title">
+          <h2 class="events-heading" id="maintenance-upcoming-title">Next maintenance</h2>
+          <div class="events-grid">
+            <x-each items="maintenance.upcoming" as="event">
+              <x-html src="partials/event-card.html"/>
+            </x-each>
+          </div>
+          <p class="events-empty" id="maintenance-none" hidden="{{ maintenance.anyUpcoming }}">
+            None is scheduled right now. The <a href="https://eu.finalfantasyxiv.com/lodestone/news/category/2" target="_blank" rel="noopener">Lodestone</a> announces maintenance a few days ahead, and it's counted down here from then.
+          </p>
+        </section>
+        <section class="events-section" id="maintenance-last" aria-labelledby="maintenance-last-title">
+          <h2 class="events-heading" id="maintenance-last-title">Last maintenance</h2>
+          <div class="events-grid">
+            <x-each items="maintenance.last" as="event">
+              <x-html src="partials/event-card.html"/>
+            </x-each>
+          </div>
+          <p class="events-empty" id="maintenance-last-none" hidden="{{ maintenance.anyLast }}">
+            The last one was too long ago to show here. The <a href="https://eu.finalfantasyxiv.com/lodestone/news/category/2" target="_blank" rel="noopener">Lodestone's maintenance news</a> has every past one.
+          </p>
+        </section>
+      </main>
+      <x-html src="partials/footer.html"/>
+    </div>
+
+    <x-html src="partials/settings.html"/>
+  </body>
+</html>

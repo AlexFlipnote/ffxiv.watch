@@ -1,5 +1,9 @@
 @use "../mixins" as *;
 
+.maintenance-page .backlink {
+  margin-bottom: 1rem;
+}
+
 .events-section {
   & + & {
     margin-top: 1.75rem;
