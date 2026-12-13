@@ -13,7 +13,7 @@ import {
  * - `fixes`, by hand and kept as they are: posts the script can't read or reads wrong, by the ID at the end of their
  *   URL. Each is `{ "skip": true }` to leave it out, or `{ "start": "2026-07-14T08:00Z", "end": "2026-08-03T14:59Z" }`
  *   in UTC, optionally with a `name`, a `lead`, a `url` or `"end": null, "until": "7.5"` for one that runs until a patch
- * - `maintenance` and `events`, what the site shows
+ * - `maintenance`, `lastMaintenance` and `events`, what the site shows
  * - `topics`, what each topic in the feed was found to be, so only new and updated ones are opened
  */
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../src/js/data/lodestone.json")
@@ -33,18 +33,31 @@ const warn = (message) => console.warn(process.env.GITHUB_ACTIONS ? `::warning::
 const fixedPeriod = (fix) => ({ start: Date.parse(fix.start), end: fix.end ? Date.parse(fix.end) : null, ...fix.until && { until: fix.until } })
 
 /**
+ * @param {{ end: number }[]} windows One maintenance's
+ * @returns {number} When the last of them ends
+ */
+const lastEnd = (windows) => Math.max(...windows.map((w) => w.end))
+
+/**
  * @param {Record<string, object>} fixes
- * @returns {Promise<{ list: object[], patches: Record<string, number> }>} All Worlds maintenance that hasn't ended,
- * and when each patch the posts name goes live
+ * @returns {Promise<{ list: object[], last: object[] | null, patches: Record<string, number> }>} All Worlds
+ * maintenance that hasn't ended, every window of the latest that has, and when each patch the posts name goes live
  */
 async function maintenance(fixes) {
   const entries = entriesOf(await (await get(NEWS)).text())
   if (!entries.length) throw new Error(`${NEWS}: no entries, has the feed changed?`)
 
   const list = []
+  let last = null
   const patches = {}
-  for (const entry of entries) {
+  // "(Dec. 7-8): Follow-up" and "Late Completion Time" posts replace the times of the post they follow
+  const newest = entries.toSorted((a, b) => Date.parse(b.updated) - Date.parse(a.updated))
+  const read = new Set()
+  for (const entry of newest) {
     if (entry.category !== "Maintenance" || !/^All Worlds (?:Emergency )?Maintenance/i.test(entry.title)) continue
+    const name = entry.title.replace(/\):.*$/, ")")
+    if (read.has(name)) continue
+    read.add(name)
     const fix = fixes[idOf(entry.url)]
     if (fix?.skip) continue
     const text = textOf(entry.html)
@@ -53,11 +66,12 @@ async function maintenance(fixes) {
     if (!windows) throw new Error(`Couldn't read the times of "${entry.title}" ${entry.url}, add it to the fixes in src/js/data/lodestone.json as ${idOf(entry.url)}`)
     const patch = patchOf(text)
     if (patch) patches[patch] = Math.min(...windows.map((w) => w.start))
-    for (const window of windows) {
-      if (window.end > Date.now()) list.push({ name: fix?.name ?? entry.title, url: entry.url, ...window, ...patch && { patch } })
-    }
+    const found = windows.map((window) => ({ name: fix?.name ?? name, url: entry.url, ...window, ...patch && { patch } }))
+    const now = Date.now()
+    if (found.some((m) => m.end > now)) list.push(...found.filter((m) => m.end > now))
+    else if (!last || lastEnd(found) > lastEnd(last)) last = found
   }
-  return { list, patches }
+  return { list, last, patches }
 }
 
 /**
@@ -163,7 +177,7 @@ async function main() {
   const last = fs.existsSync(DATA) ? JSON.parse(fs.readFileSync(DATA, "utf8")) : {}
   const fixes = last.fixes ?? {}
   const seen = last.topics ?? {}
-  const [{ list: maint, patches }, evts] = await Promise.all([maintenance(fixes), events(fixes, seen)])
+  const [{ list: maint, last: ended, patches }, evts] = await Promise.all([maintenance(fixes), events(fixes, seen)])
 
   const now = Date.now()
   // Ends once the patch's maintenance starts, while that post is up
@@ -175,6 +189,8 @@ async function main() {
   writeData("lodestone", {
     fixes,
     maintenance: maint.sort(byStart),
+    // Only while its post is in the feed, the latest 20 news
+    lastMaintenance: ended ?? [],
     events: (await saveBanners(live)).sort(byStart),
     topics: seen
   })

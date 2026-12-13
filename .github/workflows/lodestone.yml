@@ -38,7 +38,7 @@ jobs:
             exit 0
           fi
           # A new topic that isn't an event only changes the topics, nothing on the site
-          shown() { jq -S '{ maintenance, events }'; }
+          shown() { jq -S '{ maintenance, lastMaintenance, events }'; }
           if [ "$(git show HEAD:src/js/data/lodestone.json | shown)" = "$(shown < src/js/data/lodestone.json)" ]; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
           else
