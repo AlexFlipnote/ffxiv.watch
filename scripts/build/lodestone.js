@@ -141,7 +141,17 @@ async function events(fixes, seen) {
       continue
     }
 
-    const found = seen[id]?.updated === entry.updated ? seen[id].found : await readTopic(entry)
+    let found = seen[id]?.found
+    if (seen[id]?.updated !== entry.updated) {
+      try {
+        found = await readTopic(entry)
+      } catch (err) {
+        // Its last run's entry stays as it was, so it's opened again next run
+        warn(`Couldn't open "${entry.title}" ${entry.url}, ${seen[id] ? "kept what it was" : "left it out"} this run: ${err.message}`)
+        if (found) list.push({ ...about, ...found })
+        continue
+      }
+    }
     // Left out so it's read and warned about again next run, until it gets a fix
     if (found === undefined) delete seen[id]
     else seen[id] = { updated: entry.updated, found }

@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { describe, it, mock } from "node:test"
 import { maintenanceDetail } from "../src/js/utils/maintenance.js"
-import { entriesOf, eventName, leadOf, patchNumber, patchOf, periodOf, windowsOf } from "../scripts/sources/lodestone.js"
+import {
+  entriesOf, eventName, get, leadOf, patchNumber, patchOf, periodOf, retryDelay, windowsOf
+} from "../scripts/sources/lodestone.js"
 
 /**
  * @param {number | null} ms
@@ -137,5 +139,49 @@ describe("feeds", () => {
     const html = "<img src=\"banner.png\"><p>We are delighted to announce that the Fall Guys collaboration will be "
       + "blundering back to a realm near you very soon!<br><br>Join a Blunderville show&apos;s prizes</p>"
     assert.equal(leadOf(html), "We are delighted to announce that the Fall Guys collaboration will be blundering back to a realm near you very soon!")
+  })
+})
+
+describe("retries", () => {
+  /**
+   * @param {number[]} statuses What each request answers, in order
+   * @returns {import("node:test").Mock<typeof fetch>} fetch, answering them with a Retry-After of 0
+   */
+  const answering = (statuses) => mock.method(globalThis, "fetch", async () => {
+    const status = statuses.shift()
+    return new Response(status === 200 ? "ok" : null, { status, headers: { "Retry-After": "0" } })
+  })
+
+  it("waits as long as Retry-After asks, in seconds or as a date", () => {
+    assert.equal(retryDelay(new Response(null, { status: 429, headers: { "Retry-After": "5" } }), 0), 5000)
+    const date = new Date(Date.now() + 10_000).toUTCString()
+    assert.ok(Math.abs(retryDelay(new Response(null, { status: 429, headers: { "Retry-After": date } }), 0) - 10_000) < 1500)
+  })
+
+  it("backs off without Retry-After, at most a minute", () => {
+    assert.deepEqual([0, 1, 2].map((attempt) => retryDelay(new Response(null, { status: 503 }), attempt)), [2000, 4000, 8000])
+    assert.equal(retryDelay(null, 1), 4000)
+    assert.equal(retryDelay(new Response(null, { status: 429, headers: { "Retry-After": "3600" } }), 0), 60_000)
+  })
+
+  it("retries 429 and 5xx until it gets through", async (t) => {
+    const fetch = answering([429, 502, 200])
+    t.after(() => fetch.mock.restore())
+    assert.equal(await (await get("https://example.com/")).text(), "ok")
+    assert.equal(fetch.mock.callCount(), 3)
+  })
+
+  it("gives up after three retries", async (t) => {
+    const fetch = answering([429, 429, 429, 429, 200])
+    t.after(() => fetch.mock.restore())
+    await assert.rejects(get("https://example.com/"), { status: 429 })
+    assert.equal(fetch.mock.callCount(), 4)
+  })
+
+  it("doesn't retry a 404", async (t) => {
+    const fetch = answering([404, 200])
+    t.after(() => fetch.mock.restore())
+    await assert.rejects(get("https://example.com/"), { status: 404 })
+    assert.equal(fetch.mock.callCount(), 1)
   })
 })

@@ -7,6 +7,8 @@ export const TOPICS = `${LODESTONE}/news/topics.xml`
 // Every patch's notes, a link each as it's released
 const PATCH_NOTES = `${LODESTONE}/special/patchnote_log/`
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+// How many times get() tries a request again
+const RETRIES = 3
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", "#39": "'" }
 
 // "Oct. 9, 2026 10:35 to 11:55 (GMT)", also with a second date, a "from" or no space after "Oct."
@@ -54,14 +56,39 @@ function utc(month, day, year, hour, minute) {
 }
 
 /**
+ * @param {Response | null} res A 429 or 5xx, null for a request that didn't get an answer
+ * @param {number} attempt 0 for the first retry
+ * @returns {number} How long to wait before it, in ms: what Retry-After asks for, else 2, 4 then 8 seconds, at most a minute
+ */
+export function retryDelay(res, attempt) {
+  const header = res?.headers.get("retry-after")?.trim()
+  const ms = !header ? NaN : /^\d+$/.test(header) ? +header * 1000 : Date.parse(header) - Date.now()
+  return Math.min(ms >= 0 ? ms : 2000 * 2 ** attempt, 60_000)
+}
+
+/**
+ * Retries rate limits, server errors and dropped connections a few times, GitHub's runners share their IPs.
  * @param {string} url
  * @returns {Promise<Response>}
- * @throws {Error & { status: number }} When it isn't OK, `status` its HTTP status
+ * @throws {Error & { status: number }} When it still isn't OK, `status` its HTTP status
  */
 export async function get(url) {
-  const res = await fetch(url)
-  if (!res.ok) throw Object.assign(new Error(`${url}: HTTP ${res.status}`), { status: res.status })
-  return res
+  for (let attempt = 0; ; attempt++) {
+    let res = null
+    try {
+      res = await fetch(url)
+    } catch (err) {
+      if (attempt >= RETRIES) throw err
+    }
+    if (res) {
+      if (res.ok) return res
+      if (attempt >= RETRIES || res.status !== 429 && res.status < 500) {
+        throw Object.assign(new Error(`${url}: HTTP ${res.status}`), { status: res.status })
+      }
+      await res.body?.cancel()
+    }
+    await new Promise((done) => setTimeout(done, retryDelay(res, attempt)))
+  }
 }
 
 /**
