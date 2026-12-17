@@ -1,0 +1,56 @@
+// See js/utils/tooltip.js
+.tooltip {
+  --tooltip: #2b2b2b;
+  // A popover, without the box the browser gives one
+  inset: auto;
+  margin: 0;
+  border: none;
+  overflow: visible;
+  position: fixed;
+  z-index: 70;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 1rem));
+  padding: .375rem .625rem;
+  border-radius: .375rem;
+  background-color: var(--tooltip);
+  box-shadow: var(--box-shadow);
+  color: #fff;
+  font-size: .8rem;
+  line-height: 1.4;
+  pointer-events: none;
+  animation: tooltipIn .12s ease-out;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: var(--arrow);
+    margin-left: -.3125rem;
+    border: .3125rem solid transparent;
+    border-top-color: var(--tooltip);
+  }
+
+  :root[data-theme="light"] & {
+    --tooltip: #1a1a1a;
+  }
+}
+
+.tooltip-below::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--tooltip);
+}
+
+@keyframes tooltipIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}
