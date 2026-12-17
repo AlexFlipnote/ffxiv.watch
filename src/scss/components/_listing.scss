@@ -446,6 +446,8 @@ $tab-flare: .5rem;
   font-size: .75rem;
   // Only a chip wider than the row wraps its text
   min-width: 0;
+  // A label, not text to select
+  cursor: default;
 }
 
 .chip-gold {
