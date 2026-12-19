@@ -23,7 +23,8 @@
         "Rain",
         10
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Limsa Lominsa Lower Decks",
@@ -49,7 +50,8 @@
         "Rain",
         10
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Ul'dah - Steps of Nald",
@@ -75,7 +77,8 @@
         "Rain",
         5
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Ul'dah - Steps of Thal",
@@ -101,7 +104,8 @@
         "Rain",
         5
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "New Gridania",
@@ -135,7 +139,8 @@
         "Fair Skies",
         15
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Old Gridania",
@@ -169,7 +174,8 @@
         "Fair Skies",
         15
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Middle La Noscea",
@@ -1847,7 +1853,8 @@
         "Rain",
         10
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "The Lavender Beds",
@@ -1881,7 +1888,8 @@
         "Fair Skies",
         15
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "The Goblet",
@@ -1907,7 +1915,8 @@
         "Rain",
         5
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Shirogane",
@@ -1933,7 +1942,8 @@
         "Clear Skies",
         20
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Empyreum",
@@ -1959,7 +1969,8 @@
         "Fog",
         10
       ]
-    ]
+    ],
+    "festival": "Snow"
   },
   {
     "name": "Eureka Anemos",

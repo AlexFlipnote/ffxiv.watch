@@ -2,7 +2,7 @@ import fs from "fs"
 import path from "path"
 import { fileURLToPath } from "url"
 import { aetherytesByMap, writeData } from "../common.js"
-import { saveIcons, saveMaps, sheets } from "../sources/game.js"
+import { columnCount, readSheet, saveIcons, saveMaps, sheets } from "../sources/game.js"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const OUT = path.join(__dirname, "../../src/js/data/weather.json")
@@ -16,6 +16,26 @@ const GOLD_SAUCER = 23
 const FIELD_OPERATIONS = [41, 48, 61, 60] // Eureka, Bozja and Zadnor, Occult Crescent, Cosmic Exploration
 
 const USE_PRIORITY = [OVERWORLD, HOUSING, ...FIELD_OPERATIONS, ISLAND_SANCTUARY, TOWN]
+
+// TerritoryType's FestivalOverridesWeather in EXDSchema, true for the starting cities and the housing districts.
+const FESTIVAL_OVERRIDES_WEATHER = "Unknown7"
+
+/**
+ * The weather a festival puts on the zones that let it, Starlight's snow. Festival has no column names in
+ * game-columns.json, EXDSchema's are Name, IsAllSaintsWake and WeatherRate. The server says which festival is on, so
+ * src/js/data/festival-weather.json has when, from the Lodestone.
+ * @param {Record<string, Record<string, string>>} rateById
+ * @param {Record<string, string>} weatherName
+ * @returns {string}
+ */
+function festivalWeather(rateById, weatherName) {
+  if (columnCount("Festival") !== 3) throw new Error("Festival's columns changed, check its WeatherRate in EXDSchema")
+  const rates = new Set(readSheet("Festival").map((r) => r.values[2]).filter(Boolean))
+  if (rates.size !== 1) throw new Error(`Festivals put on ${rates.size} weather rates, festival-weather.json can only say when for one`)
+  const rate = rateById[[...rates][0]]
+  if (rate["Rate[0]"] !== "100") throw new Error("A festival's weather is no longer always the same one")
+  return weatherName[rate["Weather[0]"]]
+}
 
 /**
  * @param {Record<string, string>} territory TerritoryType row
@@ -68,6 +88,7 @@ async function main() {
   const mapRow = rows(maps)
   const aetherytesOn = aetherytesByMap({ aetherytes, markers, map: mapRow, place: rows(places) })
   const groups = [...exVersions.map((e) => e.Name), "Housing", "Field Operations"]
+  const festival = festivalWeather(rateById, weatherName)
 
   const zones = new Map()
   for (const t of territories) {
@@ -89,19 +110,25 @@ async function main() {
       icons[weatherName[id]] ??= +weatherIcon[id]
     }
 
-    zones.set(name, { use, id: +t["#"], name, group: groupOf(t, expansions), weather, mapRowId: mapRow[t.Map]?.Id ? t.Map : null, icon: iconOf(t) })
+    const festivalOn = t[FESTIVAL_OVERRIDES_WEATHER] === "True"
+
+    zones.set(name, {
+      use, id: +t["#"], name, group: groupOf(t, expansions), weather, ...(festivalOn && { festival }),
+      mapRowId: mapRow[t.Map]?.Id ? t.Map : null, icon: iconOf(t)
+    })
   }
 
   // Field operations by content, as their ids interleave (Cosmic Exploration's planets land between Occult Crescent's horns)
   const contentOrder = (z) => z.group === "Field Operations" ? USE_PRIORITY.indexOf(z.use) : 0
   const sorted = [...zones.values()]
     .sort((a, b) => groups.indexOf(a.group) - groups.indexOf(b.group) || contentOrder(a) - contentOrder(b) || a.id - b.id)
-    .map(({ name, group, weather }) => ({ name, group, weather }))
+    .map(({ name, group, weather, festival }) => ({ name, group, weather, festival }))
 
   fs.mkdirSync(path.dirname(OUT), { recursive: true })
   fs.writeFileSync(OUT, JSON.stringify(sorted, null, 2) + "\n")
   console.log(`Wrote ${sorted.length} zones to ${path.relative(process.cwd(), OUT)}`)
 
+  icons[festival] ??= +weatherIcon[Object.keys(weatherName).find((id) => weatherName[id] === festival)]
   writeData("weather-icons", icons)
   await saveIcons(Object.values(icons))
 

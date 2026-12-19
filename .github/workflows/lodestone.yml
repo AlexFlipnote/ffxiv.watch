@@ -32,7 +32,7 @@ jobs:
       - name: Commit what changed
         id: commit
         run: |
-          git add src/js/data/lodestone.json src/images/events
+          git add src/js/data/lodestone.json src/js/data/festival-weather.json src/images/events
           if git diff --cached --quiet; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
             exit 0

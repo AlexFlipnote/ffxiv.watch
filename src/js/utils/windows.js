@@ -3,7 +3,7 @@ import * as forecast from "./forecast.js"
 
 // forecast.js with each zone's weather looked up in weather.json
 
-export { periodStart, WEATHER_PERIOD, weatherAt } from "./forecast.js"
+export { festivalAt, periodStart, WEATHER_PERIOD, weatherAt } from "./forecast.js"
 
 /** @typedef {import("./forecast.js").Timed} Timed */
 
@@ -36,7 +36,8 @@ export const nextWeatherWindow = (entry, now) => forecast.nextWeatherWindow(entr
  * @returns {object} Its times and weather, and its zone's odds when it waits for weather
  */
 export const alarmTiming = (entry) => ({
-  zone: entry.zone, times: entry.times, weather: entry.weather, previousWeather: entry.previousWeather, rates: zoneOf(entry)?.weather
+  zone: entry.zone, times: entry.times, weather: entry.weather, previousWeather: entry.previousWeather, rates: zoneOf(entry)?.weather,
+  festival: zoneOf(entry)?.festival
 })
 
 /** @returns {(entry: Timed, now: number) => import("./listing.js").Window} nextWeatherWindow, cached per entry */

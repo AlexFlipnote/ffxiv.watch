@@ -1,3 +1,4 @@
+import FESTIVALS from "../data/festival-weather.json" with { type: "json" }
 import { ET_DAY_EARTH_MS, ET_MINUTE_EARTH_MS } from "./eorzea.js"
 
 // When a fish or vista is up, from the weather odds it's given, see windows.js, and when its alarm rings
@@ -31,8 +32,23 @@ function roll(ms) {
 }
 
 /**
- * @typedef {{ weather: [string, number][] }} Zone [name, chance] pairs, rolled in order
+ * @typedef {{ weather: [string, number][], festival?: string }} Zone [name, chance] pairs, rolled in order, and the
+ * weather a festival puts on it instead, see scripts/build/weather.js
  */
+
+/**
+ * @param {number} ms
+ * @returns {{ name: string, start: number, end: number } | undefined} The festival on that puts its weather on some
+ * zones, see Zone
+ */
+export const festivalOn = (ms) => FESTIVALS.find((f) => ms >= f.start && ms < f.end)
+
+/**
+ * @param {Zone} zone
+ * @param {number} ms
+ * @returns {{ name: string, start: number, end: number } | undefined} The festival that puts its weather on the zone
+ */
+export const festivalAt = (zone, ms) => zone.festival ? festivalOn(ms) : undefined
 
 /**
  * @param {Zone} zone
@@ -40,6 +56,7 @@ function roll(ms) {
  * @returns {string} The weather at `ms`
  */
 export function weatherAt(zone, ms) {
+  if (festivalAt(zone, ms)) return zone.festival
   let chance = roll(periodStart(ms))
   for (const [name, rate] of zone.weather) {
     if (chance < rate) return name
@@ -172,7 +189,7 @@ const GRACE = 90 * 1000
  * @param {number} now
  * @returns {import("./listing.js").Window} Its window now or next, from its own times and weather odds
  */
-export const alarmWindow = (alarm, now) => nextWeatherWindow(alarm, now, alarm.rates && { weather: alarm.rates })
+export const alarmWindow = (alarm, now) => nextWeatherWindow(alarm, now, alarm.rates && { weather: alarm.rates, festival: alarm.festival })
 
 /**
  * Which alarms ring now, and when to look again.

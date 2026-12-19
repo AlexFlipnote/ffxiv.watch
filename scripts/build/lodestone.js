@@ -204,7 +204,17 @@ async function main() {
     events: (await saveBanners(live)).sort(byStart),
     topics: seen
   })
+  writeData("festival-weather", festivalWeather(live))
 }
+
+/**
+ * When the server turns on a festival that changes the weather, see scripts/build/weather.js. Only Starlight does, and
+ * its posts have been called "Starlight Celebration" every year.
+ * @param {object[]} live
+ * @returns {{ name: string, start: number, end: number }[]} In ms
+ */
+const festivalWeather = (live) => live.filter((e) => /Starlight Celebration/i.test(e.name) && e.end)
+  .map((e) => ({ name: e.name, start: e.start, end: e.end }))
 
 if (import.meta.main) {
   main().catch((err) => {
