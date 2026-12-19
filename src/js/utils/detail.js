@@ -1,6 +1,7 @@
 import "./navbar.js"
 import { alarmBell } from "./alarmBells.js"
 import { doneChecks } from "./done.js"
+import { festivalOn } from "./forecast.js"
 import { openMap } from "./mapModal.js"
 import { everyTick, setCountdown, setText, setTime } from "./time.js"
 
@@ -144,6 +145,22 @@ function mapZoom() {
 }
 
 /**
+ * The notes on a festival's weather keeping one from coming up, shown while the festival is on, see festivalNote in
+ * render/html.js.
+ * @returns {(now: number) => void}
+ */
+function festivalNotes() {
+  const notes = [...document.querySelectorAll(".detail-festival")]
+  return (now) => {
+    const festival = notes.length && festivalOn(now)
+    for (const note of notes) {
+      note.hidden = !festival
+      if (festival) setText(note.querySelector(".detail-festival-name"), festival.name)
+    }
+  }
+}
+
+/**
  * Starts an item's, fish's or vista's own page: its done check, its timers and the links on it.
  * @param {string} doneKey See doneChecks
  * @param {(data: object) => WindowSource} windowsOf See detailTimers
@@ -156,8 +173,10 @@ export function detailPage(doneKey, windowsOf, timingOf = (data) => data) {
   alarmBells(timingOf)
   const timers = detailTimers(windowsOf)
   const hints = windowHints(windowsOf)
+  const notes = festivalNotes()
   everyTick((now) => {
     timers(now)
     hints(now)
+    notes(now)
   })
 }

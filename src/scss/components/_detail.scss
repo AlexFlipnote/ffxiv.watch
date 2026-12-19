@@ -244,6 +244,25 @@
   color: var(--font-tertiary);
 }
 
+.detail-festival {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .625rem 0 0;
+  padding: .625rem 0 0;
+  border-top: 1px solid var(--divider);
+  font-size: .85rem;
+  color: var(--font-secondary);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .weather-icon {
+    flex-shrink: 0;
+  }
+}
+
 .detail-upcoming {
   margin: .625rem 0 0;
   padding: .625rem 0 0;
@@ -377,7 +396,8 @@ $item-side: min(20rem, 40%);
     text-align: right;
   }
 
-  .detail-often {
+  .detail-often,
+  .detail-festival {
     grid-column: 1 / -1;
   }
 

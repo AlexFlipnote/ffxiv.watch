@@ -29,7 +29,8 @@ export const readData = (file) => JSON.parse(fs.readFileSync(path.join(DATA, fil
  */
 export const readExpansions = (name) => readData(`${name}.json`).map((e) => ({ ...e, entries: readData(`${name}/${e.file}.json`) }))
 
-const WEATHER_ZONES = new Set(readData("weather.json").map((z) => z.name))
+const WEATHER_ZONES = new Map(readData("weather.json").map((z) => [z.name, z]))
+const WEATHER_ICONS = readData("weather-icons.json")
 
 /**
  * @param {string} zone
@@ -376,6 +377,19 @@ export const locationFacts = (entry) => [
 const UPCOMING = 5
 
 /**
+ * Why the countdown jumps past a festival that puts its own weather on the zone, Starlight's snow, for what needs some
+ * other weather there. Hidden until js/utils/detail.js sees the festival on, and names it.
+ * @param {{ zone?: string, weather?: string[], previousWeather?: string[] }} entry
+ * @returns {Html | null}
+ */
+function festivalNote(entry) {
+  const weather = WEATHER_ZONES.get(entry.zone)?.festival
+  if (!weather || ![entry.weather, entry.previousWeather].some((list) => list && !list.includes(weather))) return null
+  return html`
+      <p class="detail-festival" hidden><img class="weather-icon" src="${gameIcon(WEATHER_ICONS[weather])}" alt="" width="20" height="20"><span>Happy <span class="detail-festival-name"></span>! <a href="${weatherUrl(entry.zone)}">${entry.zone}</a> keeps its ${weather.toLowerCase()} until it ends, so this one is on holiday until then.</span></p>`
+}
+
+/**
  * A countdown to the next window, filled in by js/utils/detail.js, with the ET times written out under it.
  * @param {string | null} data JSON for the page's script to work the windows out from, null when it's always up
  * @param {string | Html} when The times as text, for search engines and before the script runs
@@ -387,7 +401,7 @@ export const detailTimer = (data, when, often, alarm = null) => data
   ? html`
     <div class="detail-timer detail-pending" data-window="${data}">
       <div class="detail-next"><span class="detail-state">Next window</span> <strong class="detail-countdown"></strong>${alarm && alarmButton(alarm)}</div>
-      <p class="detail-when">${when}</p>
+      <p class="detail-when">${when}</p>${festivalNote(JSON.parse(data))}
       <ol class="detail-upcoming" aria-label="Upcoming windows, in your time">${Array.from({ length: UPCOMING }, () => html`<li>&nbsp;</li>`)}</ol>${often && html`
       <p class="detail-often">${often}</p>`}
     </div>`

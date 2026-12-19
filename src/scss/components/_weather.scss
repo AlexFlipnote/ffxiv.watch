@@ -357,6 +357,28 @@ body.weather-page::before {
   .detail-countdown {
     min-height: 1lh;
   }
+
+  // Under both columns, set off from them like they are from each other
+  > .weather-festival {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: .5rem;
+    margin: 1rem 0 0;
+    padding: .875rem 0 0;
+    border-left: none;
+    border-top: 1px solid var(--divider);
+    font-size: .85rem;
+    color: var(--font-secondary);
+
+    &[hidden] {
+      display: none;
+    }
+
+    .weather-icon {
+      flex-shrink: 0;
+    }
+  }
 }
 
 .weather-now-name {

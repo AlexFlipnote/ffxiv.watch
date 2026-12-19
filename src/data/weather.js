@@ -150,6 +150,7 @@ export default () => {
         data: JSON.stringify(zone),
         chances: chances.map(([w, rate]) => ({ ...label(w), rate })),
         weathers: [...totals.keys()],
+        festival: zone.festival && { ...label(zone.festival), text: zone.festival.toLowerCase() },
         map: zoneMap(zone),
         periods: periodRows(zone),
         needs: weatherNeeds(zone, waiting),

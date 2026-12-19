@@ -33,7 +33,8 @@
               <span class="detail-state">Next: <strong id="weather-next"></strong></span>
               <strong class="detail-countdown" id="weather-countdown"></strong>
               <span class="weather-next-at">Changes at <time id="weather-change-at"></time></span>
-            </div>
+            </div><x-if value="page.festival">
+            <p class="weather-festival" id="weather-festival" hidden><img class="weather-icon" src="/images/game/{{ page.festival.icon }}.webp" alt="" width="20" height="20"><span>Happy <a href="/events/" id="weather-festival-name"></a>! It's all {{ page.festival.text }} here until it ends, so the fish and vistas that need other weather are on holiday until then.</span></p></x-if>
           </section>
           <section class="weather-chances-card">
             <h2 class="detail-subtitle">Weather chances</h2>

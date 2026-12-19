@@ -3,7 +3,7 @@ import ICONS from "./data/weather-icons.json"
 import { toEorzea } from "./utils/eorzea.js"
 import { openMap } from "./utils/mapModal.js"
 import { everyTick, formatIn, setCountdown, setText, setTime } from "./utils/time.js"
-import { periodStart, WEATHER_PERIOD, weatherAt } from "./utils/windows.js"
+import { festivalAt, periodStart, WEATHER_PERIOD, weatherAt } from "./utils/windows.js"
 import { gameIcon } from "./utils/images.js"
 
 // As far ahead as the fish and vista windows look
@@ -14,6 +14,7 @@ const nowName = document.getElementById("weather-now")
 const nextName = document.getElementById("weather-next")
 const countdown = document.getElementById("weather-countdown")
 const changeAt = document.getElementById("weather-change-at")
+const festivalNote = document.getElementById("weather-festival")
 const body = document.getElementById("weather-periods")
 // As many as the build's rows
 const SHOWN = body.children.length
@@ -153,6 +154,11 @@ everyTick((now) => {
     nowName.replaceChildren(weatherLabel(weatherAt(zone, now)))
     nextName.textContent = weatherAt(zone, change)
     changeAt.dataset.at = change
+    if (festivalNote) {
+      const festival = festivalAt(zone, now)
+      festivalNote.hidden = !festival
+      if (festival) setText(document.getElementById("weather-festival-name"), festival.name)
+    }
     // The first row has moved on
     fillPeriods(now)
     document.querySelector(".weather-pending")?.classList.remove("weather-pending")
