@@ -135,7 +135,11 @@ export default () => {
     groups: groupsOf(zones),
     zones: zones.map((zone, i) => {
       const waiting = waitingIn.get(zone.name) ?? []
-      const chances = [...zone.weather].sort((a, b) => b[1] - a[1])
+      // A rate can list a weather twice (Fair Skies 15% and 15% later on), the forecast rolls them in order, the page
+      // says each once with its total
+      const totals = new Map()
+      for (const [w, rate] of zone.weather) totals.set(w, (totals.get(w) ?? 0) + rate)
+      const chances = [...totals].sort((a, b) => b[1] - a[1])
       return {
         slug: slug(zone.name),
         name: zone.name,
@@ -145,7 +149,7 @@ export default () => {
         description: `FFXIV weather forecast for ${zone.name}: the weather now, when it changes, and when the weather you're after comes up next, in your local time. ${chances.map(([w, rate]) => `${w} ${rate}%`).join(", ")}.`,
         data: JSON.stringify(zone),
         chances: chances.map(([w, rate]) => ({ ...label(w), rate })),
-        weathers: zone.weather.map(([w]) => w),
+        weathers: [...totals.keys()],
         map: zoneMap(zone),
         periods: periodRows(zone),
         needs: weatherNeeds(zone, waiting),
