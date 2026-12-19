@@ -57,6 +57,13 @@
   height: 1.4rem;
 }
 
+// A filled circle with the glyph cut out of it, the size of the GitHub mark beside it
 .footer-about {
-  height: 1.6rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #fff;
+  -webkit-mask: url("/images/ui/info.svg") center / 62% no-repeat, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: url("/images/ui/info.svg") center / 62% no-repeat exclude, linear-gradient(#000 0 0);
 }
