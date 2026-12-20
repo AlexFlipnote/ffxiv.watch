@@ -10,7 +10,7 @@ export const ALARMS_KEY = "alarms"
 // ET minutes before a window it rings
 export const LEAD_KEY = "alarm-lead"
 export const DEFAULT_LEAD = 0
-// A file's name in /sounds/alarms/, or "off"
+// A file's name in /sounds/, or "off"
 export const SOUND_KEY = "alarm-sound"
 export const DEFAULT_SOUND = "brightline"
 // The soonest window and whose it is, saved by alarms.js so the next page can fill in the strip before that loads
@@ -23,7 +23,7 @@ export const NEXT_KEY = "alarms-next"
 export function soundUrl(name = load(SOUND_KEY) ?? DEFAULT_SOUND) {
   if (name === "off") return null
   // A sound that's since been removed falls back
-  return `/sounds/alarms/${/^[a-z-]+$/.test(name) ? name : DEFAULT_SOUND}.m4a`
+  return `/sounds/${/^[a-z-]+$/.test(name) ? name : DEFAULT_SOUND}.m4a`
 }
 
 /**
