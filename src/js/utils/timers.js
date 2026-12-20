@@ -67,6 +67,7 @@ export const TIMERS = [
       "Faux Hollows availability",
       "Custom deliveries allowances/individual allowances",
       "Doman Enclave Reconstruction Effort donations",
+      "Island Sanctuary workshop supply and demand",
       "Adventurer Squadron Priority mission",
       "Elite Mark Bills on the hunt boards",
       "Fashion Report Theme Reveal"
