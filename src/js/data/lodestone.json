@@ -19,15 +19,6 @@
   ],
   "events": [
     {
-      "id": "55abe658d9add2fd4d5e42cdc96523f7b16e7f19",
-      "name": "Moogle Treasure Trove - The Second Hunt for Astronomy",
-      "lead": "We are pleased to announce the return of the Moogle Treasure Trove starting Tuesday, 1 December 2026!",
-      "url": "https://eu.finalfantasyxiv.com/lodestone/special/mogmog-collection/202612/v261tbo7cq",
-      "start": 1796112000000,
-      "end": 1799740740000,
-      "image": "/images/events/55abe658d9add2fd4d5e42cdc96523f7b16e7f19.webp"
-    },
-    {
       "id": "07f06a22ef78bbf872fe4e61b1188a03f83f214f",
       "name": "Starlight Celebration",
       "lead": "Wintry weather has settled in across the realm, and it's time once more for the Starlight Celebration!&nbsp;With the Starlight Stalls opening their doors and cities and neighbourhoods sparkling with merry illuminations, come revel in this season of festive cheer!",
@@ -35,13 +26,18 @@
       "start": 1797494400000,
       "end": 1798729140000,
       "image": "/images/events/07f06a22ef78bbf872fe4e61b1188a03f83f214f.webp"
+    },
+    {
+      "id": "e9a4420c9195ff14198486002c2ddb921cf6ea79",
+      "name": "Heavensturn",
+      "lead": "With a new year waiting just around the corner, the Far Eastern delegation is keen to share their Heavensturn customs with the realm once again.",
+      "url": "https://eu.finalfantasyxiv.com/lodestone/special/2027/Heavensturn/4rj8dnb7sb",
+      "start": 1798729200000,
+      "end": 1800284340000,
+      "image": "/images/events/e9a4420c9195ff14198486002c2ddb921cf6ea79.webp"
     }
   ],
   "topics": {
-    "0e28803c10acdaa55df5639d6b7f7e471e861c5d": {
-      "updated": "2026-11-20T09:00:00Z",
-      "found": null
-    },
     "8b643feceb60104c4b016cc54414b9d1ef71bfaa": {
       "updated": "2026-11-24T17:00:00Z",
       "found": null
@@ -49,14 +45,6 @@
     "a1326adf1a6165fc78d84f042993394af4590d78": {
       "updated": "2026-11-24T09:00:00Z",
       "found": null
-    },
-    "55abe658d9add2fd4d5e42cdc96523f7b16e7f19": {
-      "updated": "2026-11-24T08:00:00Z",
-      "found": {
-        "url": "https://eu.finalfantasyxiv.com/lodestone/special/mogmog-collection/202612/v261tbo7cq",
-        "start": 1796112000000,
-        "end": 1799740740000
-      }
     },
     "db6abb1f51ec5ecfee4d2bc54498a0a76a90a86a": {
       "updated": "2026-12-02T08:00:00Z",
@@ -125,6 +113,18 @@
     "876bec0f59bacdf6b91615b0d3dc4dc2d773c1e0": {
       "updated": "2026-12-23T07:00:00Z",
       "found": null
+    },
+    "e16c02016665bb4c63a25894f0af4dc5c21dc13c": {
+      "updated": "2026-12-25T09:00:00Z",
+      "found": null
+    },
+    "e9a4420c9195ff14198486002c2ddb921cf6ea79": {
+      "updated": "2026-12-25T08:00:00Z",
+      "found": {
+        "url": "https://eu.finalfantasyxiv.com/lodestone/special/2027/Heavensturn/4rj8dnb7sb",
+        "start": 1798729200000,
+        "end": 1800284340000
+      }
     }
   }
 }
